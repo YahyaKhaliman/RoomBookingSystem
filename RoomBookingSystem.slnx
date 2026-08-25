@@ -1,8 +1,8 @@
 <Solution>
-    <ItemGroup>
-        <ProjectReference Include="src\RoomBooking.Core\RoomBooking.Core.csproj" />
-        <ProjectReference Include="src\RoomBooking.Infrastructure\RoomBooking.Infrastructure.csproj" />
-        <ProjectReference Include="src\RoomBooking.Api\RoomBooking.Api.csproj" />
-        <ProjectReference Include="src\RoomBooking.Web\RoomBooking.Web.csproj" />
-    </ItemGroup>
+    <Folder Name="/src/">
+        <Project Path="src/RoomBooking.Core/RoomBooking.Core.csproj" />
+        <Project Path="src/RoomBooking.Infrastructure/RoomBooking.Infrastructure.csproj" />
+        <Project Path="src/RoomBooking.Api/RoomBooking.Api.csproj" />
+        <Project Path="src/RoomBooking.Web/RoomBooking.Web.csproj" />
+    </Folder>
 </Solution>

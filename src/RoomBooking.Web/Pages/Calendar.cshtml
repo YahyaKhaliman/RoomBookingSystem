@@ -1,0 +1,749 @@
+@page
+@model CalendarModel
+@{
+    ViewData["Title"] = "Kalender Jadwal";
+}
+
+<!-- FullCalendar CSS & JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+
+<div class="space-y-5">
+
+    <!-- ── 1. HEADER UTAMA ── -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-xs text-ink-muted mb-1">
+                <a href="/" class="hover:text-primary-600 transition">Dasbor</a>
+                <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                <span class="text-ink font-medium">Kalender & Agenda</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Kalender Reservasi Ruangan</h2>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="/NewBooking"
+               class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                <span>Ajukan Booking</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ── 2. 4 SUMMARY METRICS CARDS (AT A GLANCE) ── -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white border border-border rounded-xl p-4 shadow-card flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">Total Reservasi</span>
+                <div class="text-lg sm:text-xl font-extrabold text-ink leading-tight" id="stat-total-month">0</div>
+                <span class="text-[10px] text-ink-muted">Bulan ini</span>
+            </div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-4 shadow-card flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <i data-lucide="door-open" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[11px] font-semibold text-blue-700 uppercase tracking-wider block">Sedang Digunakan</span>
+                <div class="text-lg sm:text-xl font-extrabold text-blue-700 leading-tight" id="stat-inuse-count">0 Ruang</div>
+                <span class="text-[10px] text-blue-400">Saat jam ini</span>
+            </div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-4 shadow-card flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-warning-50 text-warning-600 flex items-center justify-center shrink-0">
+                <i data-lucide="clock-4" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[11px] font-semibold text-warning-700 uppercase tracking-wider block">Menunggu Approval</span>
+                <div class="text-lg sm:text-xl font-extrabold text-warning-700 leading-tight" id="stat-pending-count">0</div>
+                <span class="text-[10px] text-warning-500">Perlu ditinjau</span>
+            </div>
+        </div>
+
+        <div class="bg-white border border-border rounded-xl p-4 shadow-card flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[11px] font-semibold text-violet-700 uppercase tracking-wider block">Jadwal Saya</span>
+                <div class="text-lg sm:text-xl font-extrabold text-violet-700 leading-tight" id="stat-my-count">0</div>
+                <span class="text-[10px] text-violet-400">Akun terdaftar</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 3. FILTER & CONTROLS TOOLBAR ── -->
+    <div class="bg-white border border-border rounded-2xl p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Filter Grup: Ruangan & Status -->
+        <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Filter Ruangan -->
+            <div class="flex items-center gap-1.5 bg-muted rounded-xl px-3 py-1.5 border border-border">
+                <i data-lucide="door-open" class="w-3.5 h-3.5 text-ink-muted shrink-0"></i>
+                <select id="room-filter" onchange="handleFilterChange()"
+                        class="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer">
+                    <option value="">Semua Ruangan</option>
+                </select>
+            </div>
+
+            <!-- Filter Status Tab -->
+            <div class="flex items-center gap-1 bg-muted p-1 rounded-xl border border-border text-xs font-semibold">
+                <button type="button" onclick="setFilterStatus('ALL')" data-filter-status="ALL"
+                        class="status-tab-btn px-2.5 py-1 rounded-lg text-ink transition cursor-pointer active-status-tab">Semua</button>
+                <button type="button" onclick="setFilterStatus('Approved')" data-filter-status="Approved"
+                        class="status-tab-btn px-2.5 py-1 rounded-lg text-ink-secondary hover:text-success-700 transition cursor-pointer">Disetujui</button>
+                <button type="button" onclick="setFilterStatus('Pending')" data-filter-status="Pending"
+                        class="status-tab-btn px-2.5 py-1 rounded-lg text-ink-secondary hover:text-warning-700 transition cursor-pointer">Pending</button>
+                <button type="button" onclick="setFilterStatus('Rejected')" data-filter-status="Rejected"
+                        class="status-tab-btn px-2.5 py-1 rounded-lg text-ink-secondary hover:text-danger-700 transition cursor-pointer">Ditolak</button>
+            </div>
+
+            <!-- Toggle Hanya Jadwal Saya -->
+            <button type="button" id="btn-toggle-mine" onclick="toggleMyScheduleFilter()"
+                    class="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border border-border bg-white text-ink-secondary hover:bg-muted transition cursor-pointer">
+                <i data-lucide="user" class="w-3.5 h-3.5 text-ink-muted"></i>
+                <span>Hanya Jadwal Saya</span>
+            </button>
+        </div>
+
+        <!-- Search Input Cepat -->
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="relative w-full sm:w-60">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="quick-search" oninput="handleSearchInput(this.value)"
+                    placeholder="Cari jadwal / ruangan..."
+                    class="w-full pl-9 pr-3 py-1.5 text-xs text-ink placeholder-ink-muted bg-white border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition">
+            </div>
+            <button onclick="refreshCalendarData()" title="Muat Ulang Data"
+                    class="p-2 border border-border rounded-xl hover:bg-muted text-ink-secondary transition cursor-pointer">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── 4. KONTEN UTAMA: DUA KOLOM (KALENDER + AGENDA HARI INI) ── -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- KOLOM KIRI: FULLCALENDAR INTERAKTIF (8/12 di XL) -->
+        <div class="xl:col-span-8 bg-white border border-border rounded-2xl shadow-card p-4 sm:p-6 overflow-hidden">
+            
+            <!-- Legend Penjelasan Warna -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-border text-xs">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="font-bold text-ink-muted text-[11px] uppercase tracking-wider">Kategori:</span>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-success-500"></span><span class="text-ink-secondary">Disetujui</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-warning-500"></span><span class="text-ink-secondary">Pending</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-danger-500"></span><span class="text-ink-secondary">Ditolak</span></div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-block w-3 h-3 rounded border-2 border-primary-600 bg-primary-50"></span>
+                    <span class="text-[11px] text-ink-muted">Jadwal Saya</span>
+                </div>
+            </div>
+
+            <!-- Kalender Element -->
+            <div id="calendar" class="min-w-full"></div>
+        </div>
+
+        <!-- KOLOM KANAN: SIDEBAR AGENDA & JADWAL SAYA (4/12 di XL) -->
+        <div class="xl:col-span-4 space-y-4">
+
+            <!-- Card 1: Agenda Jadwal Hari Ini (Live Timeline) -->
+            <div class="bg-white border border-border rounded-2xl shadow-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-border bg-slate-50/70 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center text-xs font-bold">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <span class="text-xs font-bold text-ink uppercase tracking-wider">Agenda Hari Ini</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-md border border-primary-100" id="today-date-badge">—</span>
+                </div>
+                <div class="p-3 max-h-72 overflow-y-auto space-y-2" id="today-agenda-container">
+                    <div class="text-xs text-ink-muted text-center py-6">Memuat agenda hari ini...</div>
+                </div>
+            </div>
+
+            <!-- Card 2: Jadwal Booking Akun Saya -->
+            <div class="bg-white border border-primary-200 rounded-2xl shadow-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-primary-100 bg-primary-50 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-lg bg-primary-600 text-white flex items-center justify-center text-xs font-bold">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <span class="text-xs font-bold text-primary-900 uppercase tracking-wider">Jadwal Saya Bulan Ini</span>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-primary-700 bg-white border border-primary-200 px-2 py-0.5 rounded-full" id="my-badge-count">0</span>
+                </div>
+                <div class="p-3 max-h-72 overflow-y-auto space-y-2" id="my-agenda-container">
+                    <div class="text-xs text-ink-muted text-center py-6">Memuat jadwal Anda...</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ── 5. MODAL DETAIL RESERVASI PREMIUM ── -->
+<div id="detail-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-[0_20px_60px_-10px_rgba(0,0,0,0.25)] overflow-hidden">
+        
+        <!-- Header Modal -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-border bg-slate-50/70">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center">
+                    <i data-lucide="info" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <span class="text-sm font-bold text-ink block">Detail Reservasi Ruangan</span>
+                    <span class="text-[10px] font-mono text-ink-muted" id="modal-booking-code">BKG-000000-0000</span>
+                </div>
+            </div>
+            <button onclick="closeDetailModal()" class="p-1.5 rounded-lg text-ink-muted hover:bg-muted transition cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Body Modal -->
+        <div class="p-6 space-y-4 text-sm">
+
+            <!-- Banner Status Waktu Real-Time -->
+            <div id="modal-time-status" class="rounded-xl px-4 py-3 flex items-center gap-3 text-xs font-semibold">
+                <!-- Diisi via JS -->
+            </div>
+
+            <!-- Info Ruangan Card -->
+            <div class="bg-muted/60 border border-border rounded-xl p-3.5 flex items-center justify-between">
+                <div>
+                    <div class="text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Ruangan Meeting</div>
+                    <div class="text-base font-bold text-ink mt-0.5" id="modal-room-name">—</div>
+                    <div class="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5">
+                        <i data-lucide="users" class="w-3 h-3"></i>
+                        <span id="modal-room-cap">Kapasitas — orang</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">Status Approval</span>
+                    <span id="modal-status-badge" class="inline-block px-2.5 py-1 rounded-full text-xs font-bold">—</span>
+                </div>
+            </div>
+
+            <!-- Detail Waktu & Durasi -->
+            <div class="grid grid-cols-2 gap-3 bg-white border border-border rounded-xl p-3.5">
+                <div>
+                    <div class="text-[11px] font-semibold text-ink-muted">Mulai:</div>
+                    <div class="font-bold text-ink text-xs mt-0.5" id="modal-start-date">—</div>
+                    <div class="text-xs text-primary-600 font-semibold mt-0.5" id="modal-start-time">—</div>
+                </div>
+                <div>
+                    <div class="text-[11px] font-semibold text-ink-muted">Selesai:</div>
+                    <div class="font-bold text-ink text-xs mt-0.5" id="modal-end-date">—</div>
+                    <div class="text-xs text-primary-600 font-semibold mt-0.5" id="modal-end-time">—</div>
+                </div>
+            </div>
+
+            <!-- Pemesan & Departemen -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-muted/40 p-3 rounded-xl border border-border">
+                    <div class="text-[10px] font-bold text-ink-muted uppercase">Pemohon</div>
+                    <div class="text-xs font-semibold text-ink truncate mt-0.5" id="modal-user-email">—</div>
+                </div>
+                <div class="bg-muted/40 p-3 rounded-xl border border-border">
+                    <div class="text-[10px] font-bold text-ink-muted uppercase">Departemen</div>
+                    <div class="text-xs font-semibold text-ink truncate mt-0.5" id="modal-dept-name">—</div>
+                </div>
+            </div>
+
+            <!-- Fasilitas Ruangan -->
+            <div id="modal-facilities-box" class="text-xs text-ink-muted bg-slate-50 p-3 rounded-xl border border-border">
+                <span class="font-semibold text-ink">Fasilitas Ruangan:</span> <span id="modal-facilities-text">—</span>
+            </div>
+
+        </div>
+
+        <!-- Footer Modal -->
+        <div class="px-6 py-3.5 border-t border-border bg-slate-50 flex items-center justify-between">
+            <span class="text-[11px] text-ink-muted"></span>
+            <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-white border border-border text-xs font-bold text-ink hover:bg-muted transition cursor-pointer">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* FullCalendar Enterprise Light Theme Override */
+    .fc { --fc-border-color: #E2E8F0; --fc-today-bg-color: #F0FDFB; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .fc .fc-toolbar-title { font-size: 1.05rem; font-weight: 800; color: #0F172A; }
+    .fc .fc-button { background-color: #fff; border-color: #CBD5E1; color: #334155; font-size: 0.75rem; border-radius: 0.65rem; padding: 0.4rem 0.75rem; font-weight: 600; transition: all .15s; }
+    .fc .fc-button:hover { background-color: #F1F5F9; border-color: #94A3B8; color: #0F172A; }
+    .fc .fc-button-primary:not(:disabled).fc-button-active,
+    .fc .fc-button-primary:not(:disabled):active { background-color: #00867E; border-color: #00867E; color: #fff; box-shadow: 0 1px 3px rgba(0,134,126,0.3); }
+    .fc .fc-col-header-cell-cushion { color: #475569; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 0; }
+    .fc .fc-daygrid-day-number { color: #334155; font-size: 0.78rem; font-weight: 600; padding: 4px 6px; }
+    .fc .fc-day-today { background-color: #F0FDFB !important; }
+    .fc .fc-day-today .fc-daygrid-day-number { color: #00867E; font-weight: 800; background: #CCFBF1; border-radius: 6px; margin: 2px; }
+    
+    /* Event Card in Calendar */
+    .fc-event { cursor: pointer; border-radius: 6px !important; margin-bottom: 2px; transition: transform .1s ease, box-shadow .1s ease; }
+    .fc-event:hover { transform: translateY(-1px); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.15); }
+    .fc-event.my-event { box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 3px #00867E !important; }
+
+    /* Pembeda Spesifik Status Kotak Event */
+    .fc-event-approved { background-color: #059669 !important; border: 1px solid #047857 !important; }
+    .fc-event-pending { background-color: #D97706 !important; border: 1.5px dashed #78350F !important; }
+    .fc-event-rejected { background-color: #DC2626 !important; border: 1px solid #991B1B !important; opacity: 0.85; }
+    .fc-event-rejected .event-chip-title { text-decoration: line-through; }
+
+    /* Custom Event Content Layout */
+    .event-chip-container { padding: 3px 6px; font-size: 0.7rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .event-chip-time { font-weight: 800; font-size: 0.65rem; }
+    .event-chip-title { font-weight: 600; }
+
+    /* Active Filter Tab */
+    .active-status-tab { background: #FFFFFF !important; color: #0F172A !important; font-weight: 700 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    @@media (max-width: 640px) {
+        .fc .fc-toolbar { flex-direction: column; gap: 0.5rem; }
+        .fc .fc-toolbar-title { font-size: 0.9rem; }
+    }
+</style>
+
+@section Scripts {
+<script>
+    let calendar = null;
+    let rawBookings = [];
+    let currentFilterStatus = 'ALL';
+    let filterOnlyMine = false;
+    let searchQuery = '';
+    let currentUserEmail = '';
+
+    // ── 1. Perhitungan Status Waktu Relatif ────────────────────────
+    function getTimeStatus(startTime, endTime) {
+        const now = new Date();
+        const start = new Date(startTime);
+        const end = new Date(endTime);
+        const diffStartMs = start - now; // > 0 = belum mulai
+        const diffEndMs = end - now;     // < 0 = sudah selesai
+
+        if (diffEndMs < 0) {
+            const minsAgo = Math.round(Math.abs(diffEndMs) / 60000);
+            const hoursAgo = Math.floor(minsAgo / 60);
+            const desc = hoursAgo > 0
+                ? `Selesai ${hoursAgo} jam ${minsAgo % 60}m lalu`
+                : `Selesai ${minsAgo}m lalu`;
+            return { type: 'done', label: '✓ Sudah Selesai', desc, icon: 'check-circle' };
+        }
+
+        if (diffStartMs <= 0 && diffEndMs >= 0) {
+            const minsLeft = Math.round(diffEndMs / 60000);
+            const hoursLeft = Math.floor(minsLeft / 60);
+            const desc = hoursLeft > 0
+                ? `Berakhir dalam ${hoursLeft} jam ${minsLeft % 60}m`
+                : `Berakhir dalam ${minsLeft}m`;
+            return { type: 'inuse', label: 'Sedang Digunakan', desc, icon: 'clock' };
+        }
+
+        const minsSince = Math.round(diffStartMs / 60000);
+        const hoursSince = Math.floor(minsSince / 60);
+        const daysSince = Math.floor(hoursSince / 24);
+        let desc;
+        if (daysSince > 0) desc = `Mulai ${daysSince} hari lagi`;
+        else if (hoursSince > 0) desc = `Mulai dalam ${hoursSince} jam ${minsSince % 60}m lagi`;
+        else desc = `Mulai ${minsSince}m lagi`;
+        return { type: 'upcoming', label: '⏳ Akan Datang', desc, icon: 'clock' };
+    }
+
+    // ── 2. Load Rooms untuk Filter Dropdown ────────────────────────
+    async function loadRoomsFilter() {
+        try {
+            const res = await fetch(`${window.API_BASE}/rooms`);
+            if (!res.ok) return;
+            const rooms = await res.json();
+            const sel = document.getElementById('room-filter');
+            rooms.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.roomId;
+                opt.textContent = `${r.roomName} (${r.capacity} org)`;
+                sel.appendChild(opt);
+            });
+        } catch (e) { console.error(e); }
+    }
+
+    // ── 3. Filter & Search Handlers ──────────────────────────────
+    function handleFilterChange() {
+        if (calendar) calendar.refetchEvents();
+    }
+
+    function setFilterStatus(status) {
+        currentFilterStatus = status;
+        document.querySelectorAll('.status-tab-btn').forEach(btn => {
+            btn.classList.toggle('active-status-tab', btn.dataset.filterStatus === status);
+        });
+        if (calendar) calendar.refetchEvents();
+    }
+
+    function toggleMyScheduleFilter() {
+        filterOnlyMine = !filterOnlyMine;
+        const btn = document.getElementById('btn-toggle-mine');
+        if (filterOnlyMine) {
+            btn.classList.add('bg-primary-600', 'text-white', 'border-primary-600');
+            btn.classList.remove('bg-white', 'text-ink-secondary');
+            btn.querySelector('i').classList.remove('text-ink-muted');
+            btn.querySelector('i').classList.add('text-white');
+        } else {
+            btn.classList.remove('bg-primary-600', 'text-white', 'border-primary-600');
+            btn.classList.add('bg-white', 'text-ink-secondary');
+            btn.querySelector('i').classList.add('text-ink-muted');
+            btn.querySelector('i').classList.remove('text-white');
+        }
+        if (calendar) calendar.refetchEvents();
+    }
+
+    function handleSearchInput(val) {
+        searchQuery = (val || '').toLowerCase().trim();
+        if (calendar) calendar.refetchEvents();
+    }
+
+    function refreshCalendarData() {
+        if (calendar) calendar.refetchEvents();
+    }
+
+    // ── 4. Update Summary KPI Cards & Sidebars ───────────────────
+    function updateMetricsAndPanels(allList) {
+        // 1. Stat Metrik
+        const now = new Date();
+        document.getElementById('stat-total-month').textContent = allList.length;
+
+        let inUseCount = 0;
+        let pendingCount = 0;
+        let myCount = 0;
+
+        allList.forEach(item => {
+            const ts = getTimeStatus(item.startTime, item.endTime);
+            if (ts.type === 'inuse' && item.status === 'Approved') inUseCount++;
+            if (item.status === 'Pending') pendingCount++;
+            if (currentUserEmail && item.user?.email?.toLowerCase() === currentUserEmail.toLowerCase()) myCount++;
+        });
+
+        document.getElementById('stat-inuse-count').textContent = `${inUseCount} Ruang`;
+        document.getElementById('stat-pending-count').textContent = pendingCount;
+        document.getElementById('stat-my-count').textContent = myCount;
+        document.getElementById('my-badge-count').textContent = myCount;
+
+        // 2. Format Tanggal Hari Ini Badge
+        document.getElementById('today-date-badge').textContent = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+
+        // 3. Render Panel "Agenda Hari Ini"
+        renderTodayAgenda(allList);
+
+        // 4. Render Panel "Jadwal Saya"
+        renderMyAgenda(allList);
+    }
+
+    function renderTodayAgenda(allList) {
+        const container = document.getElementById('today-agenda-container');
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+
+        // Filter booking yang berlangsung hari ini
+        const todayBookings = allList.filter(b => {
+            const bStart = new Date(b.startTime);
+            const bStartStr = `${bStart.getFullYear()}-${String(bStart.getMonth()+1).padStart(2,'0')}-${String(bStart.getDate()).padStart(2,'0')}`;
+            return bStartStr === todayStr;
+        });
+
+        if (!todayBookings.length) {
+            container.innerHTML = '<div class="text-xs text-ink-muted text-center py-6">Tidak ada agenda ruangan untuk hari ini.</div>';
+            return;
+        }
+
+        // Urutkan waktu mulai
+        todayBookings.sort((a,b) => new Date(a.startTime) - new Date(b.startTime));
+
+        container.innerHTML = todayBookings.map(b => {
+            const ts = getTimeStatus(b.startTime, b.endTime);
+            const start = new Date(b.startTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const end = new Date(b.endTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            const borderCls = ts.type === 'inuse' && b.status === 'Approved'
+                ? 'border-blue-300 bg-blue-50/40'
+                : b.status === 'Approved' ? 'border-border hover:border-primary-200' : 'border-dashed border-border';
+
+            const statusBadge = ts.type === 'inuse' && b.status === 'Approved'
+                ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 border border-blue-200">Sedang Digunakan</span>'
+                : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${b.status === 'Approved' ? 'bg-success-50 text-success-700' : b.status === 'Pending' ? 'bg-warning-50 text-warning-700' : 'bg-danger-50 text-danger-700'}">${b.status}</span>`;
+
+            return `
+                <div class="p-2.5 rounded-xl border ${borderCls} bg-white hover:bg-slate-50 transition cursor-pointer flex items-center justify-between gap-2"
+                     onclick="clickEventItem(${b.bookingId})">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-ink truncate">${b.room?.roomName || 'Ruangan'}</div>
+                        <div class="text-[11px] text-ink-secondary mt-0.5">${start} – ${end} WIB · <span class="text-ink-muted">${b.department?.departmentName || ''}</span></div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                        ${statusBadge}
+                    </div>
+                </div>
+            `;
+        }).join('');
+        lucide.createIcons();
+    }
+
+    function renderMyAgenda(allList) {
+        const container = document.getElementById('my-agenda-container');
+        const myList = currentUserEmail
+            ? allList.filter(b => b.user?.email?.toLowerCase() === currentUserEmail.toLowerCase())
+            : [];
+
+        if (!myList.length) {
+            container.innerHTML = '<div class="text-xs text-ink-muted text-center py-6">Anda belum memiliki jadwal reservasi bulan ini.</div>';
+            return;
+        }
+
+        // Urutkan waktu
+        myList.sort((a,b) => new Date(a.startTime) - new Date(b.startTime));
+
+        container.innerHTML = myList.map(b => {
+            const ts = getTimeStatus(b.startTime, b.endTime);
+            const dt = new Date(b.startTime);
+            const dateStr = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+            const timeStr = `${dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`;
+
+            const statusBadgeCls = b.status === 'Approved'
+                ? 'bg-success-100 text-success-700 border border-success-200'
+                : b.status === 'Pending'
+                ? 'bg-warning-100 text-warning-700 border border-warning-200'
+                : 'bg-danger-100 text-danger-700 border border-danger-200';
+
+            const statusText = b.status === 'Rejected' ? 'Ditolak' : b.status;
+
+            return `
+                <div class="p-2.5 rounded-xl border border-primary-100 bg-primary-50/40 hover:bg-primary-50 transition cursor-pointer flex items-center justify-between gap-2"
+                     onclick="clickEventItem(${b.bookingId})">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-ink truncate">${b.room?.roomName || 'Ruangan'}</div>
+                        <div class="text-[11px] text-primary-700 font-medium mt-0.5">${dateStr} · ${timeStr}</div>
+                        <div class="text-[10px] text-ink-muted">${ts.desc}</div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadgeCls}">${statusText}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        lucide.createIcons();
+    }
+
+    function clickEventItem(bookingId) {
+        const item = rawBookings.find(b => b.bookingId === bookingId);
+        if (item) showDetailModal(item);
+    }
+
+    // ── 5. Inisialisasi FullCalendar ──────────────────────────────
+    function initCalendar() {
+        const calEl = document.getElementById('calendar');
+        calendar = new FullCalendar.Calendar(calEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: ''
+            },
+            buttonText: {
+                today: 'Bulan Ini'
+            },
+            locale: 'id',
+            firstDay: 1, // Mulai Senin
+            nowIndicator: true, // Garis penanda waktu sekarang di view minggu/hari
+            events: async function(info, successCb, failCb) {
+                try {
+                    // Titik tengah antara awal dan akhir tampilan kalender untuk menentukan bulan aktif yang tepat
+                    const midDate = new Date((info.start.getTime() + info.end.getTime()) / 2);
+                    const m = midDate.getMonth() + 1;
+                    const y = midDate.getFullYear();
+
+                    // Kirim parameter start & end presisi dari FullCalendar beserta month & year
+                    const startParam = encodeURIComponent(info.startStr);
+                    const endParam = encodeURIComponent(info.endStr);
+                    const res = await fetch(`${window.API_BASE}/bookings/calendar?start=${startParam}&end=${endParam}&month=${m}&year=${y}`);
+                    if (!res.ok) throw new Error();
+                    const data = await res.json();
+                    rawBookings = data;
+
+                    // Update Metrics & Sidebar Agenda
+                    updateMetricsAndPanels(data);
+
+                    // Filter Berdasarkan Pilihan User
+                    const roomId = document.getElementById('room-filter').value;
+                    let filtered = [...data];
+
+                    if (roomId) {
+                        filtered = filtered.filter(d => String(d.room?.roomId) === String(roomId));
+                    }
+                    if (currentFilterStatus !== 'ALL') {
+                        filtered = filtered.filter(d => d.status === currentFilterStatus);
+                    }
+                    if (filterOnlyMine && currentUserEmail) {
+                        filtered = filtered.filter(d => d.user?.email?.toLowerCase() === currentUserEmail.toLowerCase());
+                    }
+                    if (searchQuery) {
+                        filtered = filtered.filter(d =>
+                            (d.bookingCode || '').toLowerCase().includes(searchQuery) ||
+                            (d.room?.roomName || '').toLowerCase().includes(searchQuery) ||
+                            (d.user?.email || '').toLowerCase().includes(searchQuery) ||
+                            (d.department?.departmentName || '').toLowerCase().includes(searchQuery)
+                        );
+                    }
+
+                    successCb(filtered.map(item => {
+                        let bgColor = '#059669';
+                        let statusClass = 'fc-event-approved';
+
+                        if (item.status === 'Approved') {
+                            bgColor = '#059669';
+                            statusClass = 'fc-event-approved';
+                        } else if (item.status === 'Pending') {
+                            bgColor = '#D97706';
+                            statusClass = 'fc-event-pending';
+                        } else if (item.status === 'Rejected') {
+                            bgColor = '#DC2626';
+                            statusClass = 'fc-event-rejected';
+                        }
+
+                        const isOwn = currentUserEmail && item.user?.email?.toLowerCase() === currentUserEmail.toLowerCase();
+                        const sTime = new Date(item.startTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                        const classes = [statusClass];
+                        if (isOwn) classes.push('my-event');
+
+                        return {
+                            id: item.bookingId,
+                            title: `${sTime} ${item.room?.roomName || 'Ruangan'} (${item.department?.departmentName || ''})`,
+                            start: item.startTime,
+                            end: item.endTime,
+                            backgroundColor: bgColor,
+                            textColor: '#FFFFFF',
+                            classNames: classes,
+                            extendedProps: item
+                        };
+                    }));
+                } catch {
+                    failCb(new Error('Gagal memuat data kalender'));
+                }
+            },
+            eventContent: function(arg) {
+                // Custom event chip rendering
+                const item = arg.event.extendedProps;
+                const start = new Date(item.startTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                
+                let icon = '';
+                let statusBadge = '';
+
+                if (item.status === 'Approved') {
+                    icon = '<span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>';
+                } else if (item.status === 'Pending') {
+                    icon = '<span class="text-[10px] leading-none shrink-0">⏳</span>';
+                    statusBadge = '<span class="text-[8.5px] font-extrabold uppercase bg-black/20 border border-white/30 px-1 py-0.5 rounded leading-none shrink-0">Pending</span>';
+                } else if (item.status === 'Rejected') {
+                    icon = '<span class="text-[10px] font-extrabold text-white leading-none shrink-0">✕</span>';
+                    statusBadge = '<span class="text-[8.5px] font-extrabold uppercase bg-black/25 border border-white/30 px-1 py-0.5 rounded leading-none shrink-0">Ditolak</span>';
+                }
+
+                const div = document.createElement('div');
+                div.className = 'event-chip-container flex items-center gap-1.5 w-full text-white';
+                div.innerHTML = `
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${icon}
+                        <span class="event-chip-time">${start}</span>
+                    </div>
+                    <span class="event-chip-title truncate flex-1">${item.room?.roomName || 'Ruangan'}</span>
+                    ${statusBadge}
+                `;
+                return { domNodes: [div] };
+            },
+            eventClick: function(info) {
+                showDetailModal(info.event.extendedProps);
+            }
+        });
+        calendar.render();
+    }
+
+    // ── 6. Modal Detail Reservasi ─────────────────────────────────
+    function showDetailModal(props) {
+        document.getElementById('modal-booking-code').textContent = props.bookingCode || `#${props.bookingId}`;
+        document.getElementById('modal-room-name').textContent = props.room?.roomName || '—';
+        document.getElementById('modal-room-cap').textContent = `Kapasitas ${props.room?.capacity || '-'} orang`;
+
+        const sDate = new Date(props.startTime);
+        const eDate = new Date(props.endTime);
+
+        document.getElementById('modal-start-date').textContent = sDate.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('modal-start-time').textContent = sDate.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+        document.getElementById('modal-end-date').textContent = eDate.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('modal-end-time').textContent = eDate.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+        document.getElementById('modal-user-email').textContent = props.user?.email || '—';
+        document.getElementById('modal-dept-name').textContent = props.department?.departmentName || '—';
+        document.getElementById('modal-facilities-text').textContent = props.room?.facilities || 'Standar (AC, Whiteboard)';
+
+        // Status approval badge
+        const badge = document.getElementById('modal-status-badge');
+        const statusColors = {
+            Approved: 'bg-success-100 text-success-700 border border-success-200',
+            Pending: 'bg-warning-100 text-warning-700 border border-warning-200',
+            Rejected: 'bg-danger-100 text-danger-700 border border-danger-200'
+        };
+        badge.className = `inline-block px-2.5 py-1 rounded-full text-xs font-bold ${statusColors[props.status] || 'bg-muted text-ink-muted'}`;
+        badge.textContent = props.status;
+
+        // Status Waktu & Approval Real-Time
+        const ts = getTimeStatus(props.startTime, props.endTime);
+        const timeStatusEl = document.getElementById('modal-time-status');
+
+        if (props.status === 'Rejected') {
+            timeStatusEl.className = 'rounded-xl px-4 py-3 flex items-center gap-3 text-xs font-semibold bg-danger-50 border border-danger-200 text-danger-700';
+            timeStatusEl.innerHTML = `
+                <i data-lucide="x-circle" class="w-4 h-4 shrink-0 text-danger-600"></i>
+                <div>
+                    <div class="font-bold text-xs">Reservasi Ditolak</div>
+                    <div class="text-[11px] font-normal opacity-90 mt-0.5">Pengajuan ini tidak disetujui dan ruangan tidak dapat digunakan.</div>
+                </div>`;
+        } else {
+            const tsStyles = {
+                inuse: 'bg-blue-50 border border-blue-200 text-blue-700',
+                upcoming: 'bg-primary-50 border border-primary-200 text-primary-700',
+                done: 'bg-slate-100 border border-slate-200 text-slate-600',
+            };
+            timeStatusEl.className = `rounded-xl px-4 py-3 flex items-center gap-3 text-xs font-semibold ${tsStyles[ts.type] || tsStyles.upcoming}`;
+            timeStatusEl.innerHTML = `
+                <i data-lucide="${ts.icon}" class="w-4 h-4 shrink-0 text-primary-600"></i>
+                <div>
+                    <div class="font-bold text-xs">${ts.label}</div>
+                    <div class="text-[11px] font-normal opacity-90 mt-0.5">${ts.desc}</div>
+                </div>`;
+        }
+        lucide.createIcons();
+
+        document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+        document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const userStr = localStorage.getItem('rb_user');
+        if (userStr) currentUserEmail = JSON.parse(userStr).email || '';
+
+        loadRoomsFilter();
+        initCalendar();
+        lucide.createIcons();
+    });
+</script>
+}

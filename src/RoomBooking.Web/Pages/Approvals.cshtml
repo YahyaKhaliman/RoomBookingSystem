@@ -1,0 +1,204 @@
+@page
+@model ApprovalsModel
+@{
+    ViewData["Title"] = "Persetujuan & Laporan";
+}
+
+<div class="space-y-6">
+
+    <!-- ── HEADER ── -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-xl font-extrabold text-ink">Pusat Persetujuan</h2>
+        </div>
+        <button onclick="exportExcel()"
+                class="inline-flex items-center gap-2 bg-success-600 hover:bg-success-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            Unduh Laporan Excel
+        </button>
+    </div>
+
+    <!-- Alert Role Unauthorized -->
+    <div id="unauthorized-alert" class="hidden bg-danger-50 border border-danger-100 rounded-2xl p-8 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-danger-100 text-danger-600 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-ink">Akses Dibatasi</h3>
+        <p class="text-sm text-ink-secondary mt-1 max-w-sm mx-auto">Halaman ini hanya dapat diakses oleh akun dengan peran <strong>Admin / Approver</strong>.</p>
+        <button onclick="openLoginModal()"
+                class="mt-4 px-5 py-2 rounded-xl bg-danger-600 text-white text-sm font-semibold hover:bg-danger-700 transition cursor-pointer">
+            Ganti ke Akun Admin
+        </button>
+    </div>
+
+    <!-- ── TABEL PERSETUJUAN ── -->
+    <div id="approval-content" class="bg-white border border-border rounded-2xl shadow-card overflow-hidden">
+
+        <!-- Filter Tabs & Export -->
+        <div class="px-5 py-4 border-b border-border flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5 bg-muted p-1 rounded-xl text-xs font-semibold">
+                <button onclick="filterStatus('ALL')" data-tab="ALL"
+                        class="tab-btn px-3 py-1.5 rounded-lg transition cursor-pointer">Semua</button>
+                <button onclick="filterStatus('Pending')" data-tab="Pending"
+                        class="tab-btn px-3 py-1.5 rounded-lg transition cursor-pointer text-warning-700">Pending</button>
+                <button onclick="filterStatus('Approved')" data-tab="Approved"
+                        class="tab-btn px-3 py-1.5 rounded-lg transition cursor-pointer text-success-700">Disetujui</button>
+                <button onclick="filterStatus('Rejected')" data-tab="Rejected"
+                        class="tab-btn px-3 py-1.5 rounded-lg transition cursor-pointer text-danger-700">Ditolak</button>
+            </div>
+            <span class="ml-auto text-xs font-medium text-ink-muted bg-muted px-3 py-1.5 rounded-lg" id="total-count-badge">0 Reservasi</span>
+        </div>
+
+        <!-- Tabel -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead>
+                    <tr class="bg-muted text-ink-muted text-[11px] font-semibold uppercase tracking-wider border-b border-border">
+                        <th class="px-5 py-3">Kode</th>
+                        <th class="px-5 py-3">Ruangan</th>
+                        <th class="px-5 py-3">Pemohon & Divisi</th>
+                        <th class="px-5 py-3">Waktu Reservasi</th>
+                        <th class="px-5 py-3">Status</th>
+                        <th class="px-5 py-3 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="bookings-tbody" class="divide-y divide-border text-sm">
+                    <tr>
+                        <td colspan="6" class="px-5 py-12 text-center text-ink-muted text-sm">
+                            <div class="flex items-center justify-center gap-2">
+                                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memuat data...
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .tab-btn { color: #64748B; }
+    .tab-btn.active-tab { background: white; color: #0F172A; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+</style>
+
+@section Scripts {
+<script>
+    let allBookings = [];
+    let currentFilter = 'ALL';
+
+    function checkAdminAccess() {
+        const u = JSON.parse(localStorage.getItem('rb_user') || '{}');
+        return u.role === 'Admin';
+    }
+
+    async function loadBookings() {
+        const isAdmin = checkAdminAccess();
+        document.getElementById('unauthorized-alert').classList.toggle('hidden', isAdmin);
+        document.getElementById('approval-content').classList.toggle('hidden', !isAdmin);
+        if (!isAdmin) return;
+
+        try {
+            const now = new Date();
+            const res = await fetch(`${window.API_BASE}/bookings/calendar?month=${now.getMonth() + 1}&year=${now.getFullYear()}`);
+            if (!res.ok) throw new Error();
+            allBookings = await res.json();
+            filterStatus('ALL');
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function filterStatus(status) {
+        currentFilter = status;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active-tab', btn.dataset.tab === status);
+        });
+        renderTable();
+    }
+
+    function statusBadge(status) {
+        const map = {
+            'Approved': 'bg-success-50 text-success-700 border-success-100',
+            'Pending':  'bg-warning-50 text-warning-700 border-warning-100',
+            'Rejected': 'bg-danger-50 text-danger-600 border-danger-100',
+            'Cancelled':'bg-slate-50 text-slate-500 border-slate-200',
+        };
+        const cls = map[status] || 'bg-muted text-ink-muted border-border';
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${cls}">${status}</span>`;
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('bookings-tbody');
+        const filtered = currentFilter === 'ALL' ? allBookings : allBookings.filter(b => b.status === currentFilter);
+        document.getElementById('total-count-badge').textContent = `${filtered.length} Reservasi`;
+
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-12 text-center text-ink-muted text-sm">Tidak ada data dengan filter "${currentFilter}".</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(item => {
+            const startDate = new Date(item.startTime);
+            const endDate = new Date(item.endTime);
+            const dateStr = startDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            const timeRange = `${startDate.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })} – ${endDate.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })}`;
+
+            const actions = item.status === 'Pending' ? `
+                <div class="flex items-center justify-end gap-2">
+                    <button onclick="handleStatusAction('${item.bookingId}', 'Approved')"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-success-600 hover:bg-success-700 text-white text-xs font-semibold transition cursor-pointer">
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Setujui
+                    </button>
+                    <button onclick="handleStatusAction('${item.bookingId}', 'Rejected')"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-danger-200 text-danger-600 hover:bg-danger-50 text-xs font-semibold transition cursor-pointer">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i> Tolak
+                    </button>
+                </div>` : `<span class="text-xs text-ink-muted pr-1">—</span>`;
+
+            return `<tr class="hover:bg-muted/60 transition">
+                <td class="px-5 py-4 font-mono text-xs font-medium text-ink-secondary">${item.bookingCode || `#${item.bookingId}`}</td>
+                <td class="px-5 py-4 font-semibold text-ink">${item.room?.roomName || '—'}</td>
+                <td class="px-5 py-4">
+                    <div class="text-sm font-medium text-ink">${item.user?.email || '—'}</div>
+                    <div class="text-xs text-ink-muted">${item.department?.departmentName || '—'}</div>
+                </td>
+                <td class="px-5 py-4">
+                    <div class="text-sm font-medium text-ink">${dateStr}</div>
+                    <div class="text-xs text-ink-muted">${timeRange} WIB</div>
+                </td>
+                <td class="px-5 py-4">${statusBadge(item.status)}</td>
+                <td class="px-5 py-4 text-right">${actions}</td>
+            </tr>`;
+        }).join('');
+
+        lucide.createIcons();
+    }
+
+    async function handleStatusAction(bookingId, status) {
+        if (!confirm(`Ubah status menjadi "${status}"?`)) return;
+        try {
+            const res = await fetch(`${window.API_BASE}/bookings/${bookingId}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            if (res.status === 409) { const e = await res.json(); alert(`Bentrok: ${e.message}`); return; }
+            if (!res.ok) throw new Error();
+            loadBookings();
+        } catch { alert('Gagal mengubah status.'); }
+    }
+
+    function exportExcel() {
+        const now = new Date();
+        window.location.href = `${window.API_BASE}/reports/export/excel?month=${now.getMonth() + 1}&year=${now.getFullYear()}`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadBookings();
+        lucide.createIcons();
+        // Init tabs
+        filterStatus('ALL');
+    });
+</script>
+}

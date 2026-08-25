@@ -1,51 +1,423 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="id">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - RoomBooking.Web</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/RoomBooking.Web.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - Room Booking System</title>
+    <meta name="description" content="Sistem Reservasi Ruangan Meeting Profesional" />
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js & Lucide -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        primary:   { DEFAULT: '#00867E', 50: '#F0FDFB', 100: '#CCFBF1', 200: '#99F6E4', 500: '#14B8A6', 600: '#00867E', 700: '#006C65', 800: '#00524D' },
+                        success:   { DEFAULT: '#059669', 50: '#ECFDF5', 100: '#D1FAE5', 500: '#10B981', 600: '#059669', 700: '#047857' },
+                        warning:   { DEFAULT: '#D97706', 50: '#FFFBEB', 100: '#FEF3C7', 500: '#F59E0B', 600: '#D97706', 700: '#B45309' },
+                        danger:    { DEFAULT: '#DC2626', 50: '#FEF2F2', 100: '#FEE2E2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
+                        surface:   '#FFFFFF',
+                        muted:     '#F1F5F9',
+                        border:    '#E2E8F0',
+                        ink:       { DEFAULT: '#0F172A', secondary: '#334155', muted: '#64748B' },
+                    },
+                    boxShadow: {
+                        'card': '0 1px 3px 0 rgba(0,0,0,.06), 0 1px 2px -1px rgba(0,0,0,.04)',
+                        'card-hover': '0 4px 12px -2px rgba(0,134,126,.12), 0 2px 6px -2px rgba(0,0,0,.04)',
+                        'dropdown': '0 8px 24px -4px rgba(0,0,0,.10)',
+                    }
+                }
+            }
+        };
+        window.API_BASE = 'http://localhost:5000/api/v1';
+    </script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { background-color: #F8FAFC; color: #0F172A; }
+
+        /* Sidebar nav active item */
+        .nav-link { transition: all .15s ease; }
+        .nav-link:hover { background: #F0FDFB; color: #00867E; }
+        .nav-link.active { background: #F0FDFB; color: #00867E; font-weight: 700; }
+        .nav-link.active .nav-icon { color: #00867E; }
+        .nav-icon { color: #64748B; transition: color .15s; }
+        .nav-link:hover .nav-icon { color: #00867E; }
+
+        /* Admin nav hover */
+        .nav-admin:hover { background: #F5F3FF; color: #7C3AED; }
+        .nav-admin.active { background: #F5F3FF; color: #7C3AED; font-weight: 600; }
+        .nav-admin:hover .nav-icon,
+        .nav-admin.active .nav-icon { color: #7C3AED; }
+
+        /* Scrollbar custom */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+
+        /* Modal animation */
+        #login-modal { transition: opacity .2s ease; }
+        .modal-card { animation: slideUp .2s ease; }
+        @@keyframes slideUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+
+        /* Sidebar mobile */
+        #main-sidebar { transition: transform .25s ease; }
+    </style>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">RoomBooking.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+<body class="font-sans antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+    <!-- BACKDROP MOBILE -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()"
+         class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside id="main-sidebar"
+           class="fixed lg:static top-0 bottom-0 left-0 z-50 w-64 bg-white border-r border-border flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 shadow-dropdown lg:shadow-none">
+
+        <!-- Brand Logo -->
+        <div class="h-16 flex items-center gap-3 px-5 border-b border-border shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center shadow-sm">
+                <i data-lucide="building-2" class="w-4 h-4 text-white"></i>
+            </div>
+            <div>
+                <span class="font-bold text-sm text-ink leading-none block">Room Booking</span>
+                <span class="text-[11px] text-ink-muted">Sistem Reservasi</span>
+            </div>
+            <button onclick="toggleSidebar()"
+                    class="ml-auto lg:hidden p-1.5 rounded-lg text-ink-secondary hover:bg-muted transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto p-3 space-y-0.5">
+            <!-- Label Grup Utama -->
+            <div class="px-3 pt-2 pb-1.5 text-[10px] font-semibold text-ink-muted uppercase tracking-widest">Menu Utama</div>
+
+            <a href="/" id="nav-dashboard"
+               class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
+                <i data-lucide="layout-dashboard" class="nav-icon w-4 h-4"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/Calendar" id="nav-calendar"
+               class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
+                <i data-lucide="calendar" class="nav-icon w-4 h-4"></i>
+                <span>Kalender Jadwal</span>
+            </a>
+            <a href="/NewBooking" id="nav-booking"
+               class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
+                <i data-lucide="calendar-plus" class="nav-icon w-4 h-4"></i>
+                <span>Ajukan Booking</span>
+            </a>
+            <a href="/Rooms" id="nav-rooms"
+               class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
+                <i data-lucide="door-open" class="nav-icon w-4 h-4"></i>
+                <span>Katalog Ruangan</span>
+            </a>
+
+            <!-- Label Grup Admin -->
+            <div id="admin-nav-group">
+                <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold text-ink-muted uppercase tracking-widest">Administrasi</div>
+                <a href="/Approvals" id="nav-approvals"
+                   class="nav-link nav-admin flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
+                    <i data-lucide="check-check" class="nav-icon w-4 h-4"></i>
+                    <span>Persetujuan & Laporan</span>
+                    <span id="pending-badge" class="ml-auto hidden text-[11px] font-bold bg-warning-500 text-white rounded-full px-1.5 py-0.5 leading-none"></span>
+                </a>
+                <a href="/UserManagement" id="nav-users"
+                   class="nav-link nav-admin flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
+                    <i data-lucide="users" class="nav-icon w-4 h-4"></i>
+                    <span>Kelola Pengguna</span>
+                </a>
             </div>
         </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
+
+        <!-- User Profile Card -->
+        <div class="p-3 border-t border-border shrink-0">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-muted">
+                <div class="w-8 h-8 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center text-xs font-bold shrink-0" id="user-avatar">
+                    U
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-ink truncate" id="user-email">guest@company.com</div>
+                    <span class="text-[10px] font-medium text-ink-muted" id="user-role-text">User</span>
+                </div>
+                <button onclick="promptLogout()"
+                        title="Keluar / Ganti Akun"
+                        class="shrink-0 p-1.5 rounded-lg text-ink-muted hover:text-danger-600 hover:bg-danger-50 transition cursor-pointer">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========== MAIN AREA ========== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Top Header Bar -->
+        <header class="h-16 bg-white border-b border-border flex items-center gap-4 px-4 sm:px-6 shrink-0 sticky top-0 z-30">
+            <!-- Hamburger (Mobile) -->
+            <button onclick="toggleSidebar()"
+                    class="lg:hidden p-2 rounded-xl border border-border text-ink-secondary hover:bg-muted transition cursor-pointer">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Page Title -->
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-sm sm:text-base font-bold text-ink">@ViewData["Title"]</h1>
+            </div>
+
+            <!-- Spacer -->
+            <div class="flex-1"></div>
+
+            <!-- Status Chip & Role Badge -->
+            <div class="flex items-center gap-2.5">
+                <div class="hidden sm:flex items-center gap-1.5 bg-success-50 text-success-600 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-success-100">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse"></span>
+                    API Aktif
+                </div>
+                <div class="hidden sm:block px-2.5 py-1 rounded-full text-[11px] font-bold border" id="header-role-badge">
+                    User
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
+            <div class="max-w-7xl mx-auto">
+                @RenderBody()
+            </div>
         </main>
+
+        <!-- Footer mini -->
+        <footer class="shrink-0 border-t border-border bg-white px-6 py-2.5 text-[11px] text-ink-muted flex items-center justify-between">
+            <span>Room Booking System &copy; 2026</span>
+            <span class="hidden sm:block">Sistem Reservasi Ruangan Internal</span>
+        </footer>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - RoomBooking.Web - <a asp-area="" asp-page="/Privacy">Privacy</a>
-        </div>
-    </footer>
+    <!-- ========== MODAL LOGIN ========== -->
+    <div id="login-modal"
+         class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden">
+        <div class="modal-card bg-white rounded-2xl w-full max-w-sm shadow-[0_20px_60px_-10px_rgba(0,0,0,0.25)] overflow-hidden">
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+            <!-- Modal Header Banner -->
+            <div class="bg-gradient-to-r from-primary-600 to-primary-700 p-6 text-white">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center  mb-3">
+                    <i data-lucide="key-round" class="w-5 h-5 text-white"></i>
+                </div>
+                <h3 class="text-lg font-bold">Masuk ke Sistem Room Booking  </h3>
+                <p class="text-sm text-primary-100 mt-0.5">Verifikasi email Anda untuk melanjutkan</p>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-4">
+                <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-ink mb-1.5">Email</label>
+                        <input type="email" id="login-email-input" required
+                            placeholder="contoh: admin@company.com"
+                            class="w-full border border-border rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition">
+                    </div>
+
+                    <!-- Error -->
+                    <div id="login-error-msg" class="hidden text-[12px] text-danger-600 bg-danger-50 border border-danger-100 rounded-xl p-3 flex items-start gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                        <span id="login-error-text"></span>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        Verifikasi & Masuk
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MODAL KONFIRMASI LOGOUT ========== -->
+    <div id="logout-modal"
+         class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden">
+        <div class="modal-card bg-white rounded-2xl w-full max-w-sm shadow-[0_20px_60px_-10px_rgba(0,0,0,0.25)] overflow-hidden">
+            
+            <div class="p-6 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-danger-50 text-danger-600 flex items-center justify-center mx-auto mb-3.5 border border-danger-100">
+                    <i data-lucide="log-out" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-base font-bold text-ink">Konfirmasi Keluar Akun</h3>
+                <p class="text-xs text-ink-secondary mt-1.5 leading-relaxed">
+                    Apakah Anda yakin ingin keluar dari akun <strong class="text-ink font-semibold" id="logout-user-email-text">—</strong>?
+                </p>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-border flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeLogoutModal()"
+                        class="w-full px-4 py-2.5 rounded-xl border border-border bg-white hover:bg-muted text-xs font-bold text-ink-secondary transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmLogout()"
+                        class="w-full px-4 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 active:bg-danger-800 text-xs font-bold text-white transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== GLOBAL SCRIPTS ========== -->
+    <script>
+        lucide.createIcons();
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('main-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const hidden = sidebar.classList.contains('-translate-x-full');
+            sidebar.classList.toggle('-translate-x-full', !hidden);
+            backdrop.classList.toggle('hidden', !hidden);
+        }
+
+        // Active nav link highlight berdasarkan URL
+        function highlightNav() {
+            const path = window.location.pathname;
+            const map = {
+                '/':              'nav-dashboard',
+                '/Calendar':      'nav-calendar',
+                '/NewBooking':    'nav-booking',
+                '/Rooms':         'nav-rooms',
+                '/Approvals':     'nav-approvals',
+                '/UserManagement':'nav-users',
+            };
+            Object.values(map).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('active');
+            });
+            const activeId = map[path];
+            if (activeId) {
+                const el = document.getElementById(activeId);
+                if (el) el.classList.add('active');
+            }
+        }
+
+        function checkSession() {
+            const modal = document.getElementById('login-modal');
+            const userStr = localStorage.getItem('rb_user');
+
+            if (!userStr) {
+                modal.classList.remove('hidden');
+                return;
+            }
+
+            modal.classList.add('hidden');
+            const user = JSON.parse(userStr);
+
+            // Update sidebar profile
+            document.getElementById('user-email').textContent = user.email;
+            document.getElementById('user-avatar').textContent = user.email.charAt(0).toUpperCase();
+            document.getElementById('user-role-text').textContent = user.role;
+
+            // Header role badge
+            const headerBadge = document.getElementById('header-role-badge');
+            if (user.role === 'Admin') {
+                headerBadge.textContent = '👑 Admin';
+                headerBadge.className = 'hidden sm:block px-2.5 py-1 rounded-full text-[11px] font-bold border bg-violet-50 text-violet-700 border-violet-200';
+            } else {
+                headerBadge.textContent = 'Staff';
+                headerBadge.className = 'hidden sm:block px-2.5 py-1 rounded-full text-[11px] font-bold border bg-primary-50 text-primary-700 border-primary-200';
+            }
+
+            // Toggle admin nav
+            const adminGroup = document.getElementById('admin-nav-group');
+            if (user.role !== 'Admin') {
+                adminGroup.style.opacity = '0.4';
+                adminGroup.style.pointerEvents = 'none';
+            } else {
+                adminGroup.style.opacity = '1';
+                adminGroup.style.pointerEvents = 'auto';
+            }
+
+            highlightNav();
+        }
+
+        function promptLogout() {
+            const userStr = localStorage.getItem('rb_user');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                const emailEl = document.getElementById('logout-user-email-text');
+                if (emailEl) emailEl.textContent = user.email || 'Anda';
+            }
+            document.getElementById('logout-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logout-modal').classList.add('hidden');
+        }
+
+        function confirmLogout() {
+            closeLogoutModal();
+            localStorage.removeItem('rb_user');
+            checkSession();
+        }
+
+        function openLoginModal() {
+            promptLogout();
+        }
+
+        function quickFill(email) {
+            document.getElementById('login-email-input').value = email;
+        }
+
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email-input').value;
+            const errorDiv = document.getElementById('login-error-msg');
+            const errorText = document.getElementById('login-error-text');
+            errorDiv.classList.add('hidden');
+
+            try {
+                const res = await fetch(`${window.API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    errorText.textContent = err.message || 'Email tidak terdaftar.';
+                    errorDiv.classList.remove('hidden');
+                    lucide.createIcons();
+                    return;
+                }
+
+                const data = await res.json();
+                localStorage.setItem('rb_user', JSON.stringify(data.user));
+                checkSession();
+                window.location.href = '/';
+            } catch {
+                errorText.textContent = 'Gagal terhubung ke Backend API (Port 5000). Pastikan server menyala.';
+                errorDiv.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            checkSession();
+            lucide.createIcons();
+        });
+    </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
