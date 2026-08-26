@@ -1,0 +1,39 @@
+## ── 1. Build & Compiler Artifacts (Wajib Diabaikan) ──
+**/[Bb]in/
+**/[Oo]bj/
+**/[Ll]og/
+**/[Ll]ogs/
+**/publish/
+
+## ── 2. Visual Studio & IDE Workspace Cache ──
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.pidb
+*.booproj
+
+## ── 3. Test & Temporary Files ──
+TestResults/
+*.tmp
+*.temp
+*.log
+*.csv
+*.xlsx
+
+## ── 4. Sensitive & Local Environment Configs ──
+# Jangan commit kredensial database server production
+**/appsettings.Production.json
+**/appsettings.*.local.json
+*.env
+*.env.local
+
+## ── 5. OS Generated Files ──
+.DS_Store
+Thumbs.db
+desktop.ini
+
+start-web.ps1
+start.ps1
