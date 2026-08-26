@@ -1,0 +1,12 @@
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\bin\Release\net10.0\RoomBooking.Core.deps.json
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\bin\Release\net10.0\RoomBooking.Core.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\bin\Release\net10.0\RoomBooking.Core.pdb
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\RoomBooking.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\RoomBooking.Core.AssemblyInfoInputs.cache
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\RoomBooking.Core.AssemblyInfo.cs
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\RoomBooking.Core.csproj.CoreCompileInputs.cache
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\RoomBooking.Core.sourcelink.json
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\RoomBooking.Core.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\refint\RoomBooking.Core.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\RoomBooking.Core.pdb
+D:\Coding\RoomBookingSystem\src\RoomBooking.Core\obj\Release\net10.0\ref\RoomBooking.Core.dll

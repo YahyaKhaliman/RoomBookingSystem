@@ -1,7 +1,7 @@
 @page
 @model UserManagementModel
 @{
-    ViewData["Title"] = "Manajemen Pengguna";
+    ViewData["Title"] = "Manajemen Akun";
 }
 
 <div class="space-y-6">
@@ -9,12 +9,17 @@
     <!-- ── HEADER ── -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h2 class="text-xl font-extrabold text-ink">Manajemen Pengguna</h2>
+            <div class="flex items-center gap-2 text-xs text-ink-muted mb-1">
+                <a href="/" class="hover:text-primary-600 transition">Dashboard</a>
+                <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                <span class="text-ink font-medium">Manajemen Akun</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-ink">Kelola Akun</h2>
         </div>
         <button onclick="openAddUserModal()"
-                class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer">
+                class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-4 py-2.5 rounded-xl text-xs transition shadow-sm cursor-pointer self-start sm:self-auto">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
-            Tambah Pengguna
+            Tambah Akun
         </button>
     </div>
 
@@ -23,32 +28,47 @@
         <div class="w-12 h-12 rounded-2xl bg-danger-100 text-danger-600 flex items-center justify-center mx-auto mb-3">
             <i data-lucide="shield-alert" class="w-6 h-6"></i>
         </div>
-        <h3 class="text-base font-bold text-ink">Akses Dibatasi</h3>
-        <p class="text-sm text-ink-secondary mt-1 max-w-sm mx-auto">Halaman ini hanya dapat diakses oleh akun dengan peran <strong>Admin</strong>.</p>
+        <h3 class="text-base font-bold text-ink">Akses Terbatas</h3>
+        <p class="text-xs text-ink-muted mt-1 max-w-sm mx-auto">Halaman ini khusus diperuntukkan bagi Administrator sistem.</p>
     </div>
 
-    <!-- ── TABEL PENGGUNA ── -->
+    <!-- ── TABEL & PENGATURAN PENGGUNA ── -->
     <div id="user-content" class="bg-white border border-border rounded-2xl shadow-card overflow-hidden">
-        <div class="px-5 py-4 border-b border-border flex items-center justify-between">
-            <span class="text-sm font-semibold text-ink">Daftar Akun Terdaftar</span>
-            <span class="text-xs font-medium text-ink-muted bg-muted px-3 py-1.5 rounded-lg" id="total-users-badge">0 Akun</span>
+        
+        <!-- Toolbar Atas: Filter & Pencarian -->
+        <div class="p-4 border-b border-border bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-ink uppercase tracking-wider">Daftar Akun</span>
+                <span class="text-[11px] font-semibold text-primary-700 bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-md" id="total-users-badge">0 Akun</span>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="user-search" oninput="handleUserSearch(this.value)"
+                           placeholder="Cari email atau departemen..."
+                           class="w-full pl-9 pr-3 py-1.5 text-xs text-ink placeholder-ink-muted bg-white border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition">
+                </div>
+            </div>
         </div>
+
+        <!-- Tabel Data -->
         <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
+            <table class="w-full text-xs text-left">
                 <thead>
-                    <tr class="bg-muted text-ink-muted text-[11px] font-semibold uppercase tracking-wider border-b border-border">
-                        <th class="px-5 py-3">Email Pengguna</th>
-                        <th class="px-5 py-3">Departemen</th>
-                        <th class="px-5 py-3">Peran / Role</th>
-                        <th class="px-5 py-3">Terdaftar</th>
-                        <th class="px-5 py-3 text-right">Kelola</th>
+                    <tr class="text-ink-muted font-semibold uppercase tracking-wider border-b border-border text-[11px]">
+                        <th class="px-5 py-3 bg-slate-100/90 text-ink">Email</th>
+                        <th class="px-5 py-3 bg-slate-200/60 text-ink-secondary border-x border-slate-200">Departemen</th>
+                        <th class="px-5 py-3 bg-slate-100/90 text-ink">Role</th>
+                        <th class="px-5 py-3 bg-slate-200/60 text-ink-secondary border-x border-slate-200">Terdaftar</th>
+                        <th class="px-5 py-3 bg-slate-100/90 text-ink text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="users-tbody" class="divide-y divide-border">
                     <tr>
-                        <td colspan="5" class="px-5 py-12 text-center text-ink-muted text-sm">
+                        <td colspan="5" class="px-5 py-12 text-center text-ink-muted">
                             <div class="flex items-center justify-center gap-2">
-                                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memuat pengguna...
+                                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memuat daftar akun...
                             </div>
                         </td>
                     </tr>
@@ -60,16 +80,16 @@
 </div>
 
 <!-- ── MODAL TAMBAH PENGGUNA ── -->
-<div id="add-user-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-sm shadow-[0_20px_60px_-10px_rgba(0,0,0,0.2)] overflow-hidden">
+<div id="add-user-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-border max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
 
         <!-- Modal Header -->
-        <div class="flex items-center justify-between px-6 py-4 border-b border-border">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-border bg-slate-50 shrink-0">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-violet-50 flex items-center justify-center">
-                    <i data-lucide="user-plus" class="w-4 h-4 text-violet-600"></i>
+                <div class="w-8 h-8 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
                 </div>
-                <span class="text-sm font-bold text-ink">Tambah Pengguna Baru</span>
+                <span class="text-sm font-bold text-ink">Tambah Akun</span>
             </div>
             <button onclick="closeAddUserModal()"
                     class="p-1.5 rounded-lg text-ink-muted hover:bg-muted transition cursor-pointer">
@@ -78,40 +98,40 @@
         </div>
 
         <!-- Modal Body -->
-        <form id="add-user-form" onsubmit="handleAddUserSubmit(event)" class="p-6 space-y-4">
+        <form id="add-user-form" onsubmit="handleAddUserSubmit(event)" class="p-6 space-y-4 overflow-y-auto flex-1">
 
             <div id="modal-alert" class="hidden rounded-xl p-3 text-xs flex items-start gap-2"></div>
 
             <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-ink">Email <span class="text-danger-600">*</span></label>
-                <input type="email" id="new-user-email" required placeholder="budi@company.com"
-                       class="w-full border border-border rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition">
+                <label class="text-xs font-semibold text-ink">Alamat Email <span class="text-danger-600">*</span></label>
+                <input type="email" id="new-user-email" required placeholder="nama@company.com"
+                       class="w-full border border-border rounded-xl px-3.5 py-2 text-xs text-ink placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition">
             </div>
 
             <div class="space-y-1.5">
                 <label class="text-xs font-semibold text-ink">Departemen <span class="text-danger-600">*</span></label>
                 <select id="new-user-dept" required
-                        class="w-full border border-border rounded-xl px-3.5 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition cursor-pointer">
+                        class="w-full border border-border rounded-xl px-3.5 py-2 text-xs text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition cursor-pointer capitalize">
                     <option value="">— Pilih departemen —</option>
                 </select>
             </div>
 
             <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-ink">Peran / Role <span class="text-danger-600">*</span></label>
+                <label class="text-xs font-semibold text-ink">Role<span class="text-danger-600">*</span></label>
                 <select id="new-user-role" required
-                        class="w-full border border-border rounded-xl px-3.5 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition cursor-pointer">
-                    <option value="User">Pegawai / Pemohon (User)</option>
-                    <option value="Admin">Administrator / Approver (Admin)</option>
+                        class="w-full border border-border rounded-xl px-3.5 py-2 text-xs text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition cursor-pointer">
+                    <option value="User">User</option>
+                    <option value="Admin">Admin</option>
                 </select>
             </div>
 
             <div class="pt-2 flex items-center justify-end gap-2.5">
                 <button type="button" onclick="closeAddUserModal()"
-                        class="px-4 py-2 rounded-xl border border-border text-sm font-semibold text-ink-secondary hover:bg-muted transition cursor-pointer">
+                        class="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-ink-secondary hover:bg-muted transition cursor-pointer">
                     Batal
                 </button>
-                <button type="submit"
-                        class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition cursor-pointer">
+                <button type="submit" id="submit-user-btn"
+                        class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold transition cursor-pointer">
                     Simpan Akun
                 </button>
             </div>
@@ -121,11 +141,14 @@
 
 @section Scripts {
 <script>
+    let rawUsersList = [];
+    let userSearchQuery = '';
     let departmentsList = [];
 
     function checkAdminAccess() {
         const u = JSON.parse(localStorage.getItem('rb_user') || '{}');
-        return u.role === 'Admin';
+        const role = (u.role || '').toUpperCase();
+        return role === 'ADMIN' || role === 'APPROVER';
     }
 
     async function loadUsers() {
@@ -137,8 +160,8 @@
         try {
             const res = await fetch(`${window.API_BASE}/users`);
             if (!res.ok) throw new Error();
-            const users = await res.json();
-            renderTable(users);
+            rawUsersList = await res.json();
+            renderTable();
         } catch { console.error('Gagal memuat pengguna'); }
     }
 
@@ -158,53 +181,87 @@
         } catch { console.error('Gagal memuat departemen'); }
     }
 
-    function roleBadge(role) {
-        if (role === 'Admin') {
-            return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-100"><i data-lucide="shield-check" class="w-3 h-3"></i>Admin</span>';
-        }
-        return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary-50 text-primary-700 border border-primary-100"><i data-lucide="user" class="w-3 h-3"></i>User</span>';
+    function handleUserSearch(val) {
+        userSearchQuery = (val || '').toLowerCase().trim();
+        renderTable();
     }
 
-    function renderTable(users) {
-        const tbody = document.getElementById('users-tbody');
-        document.getElementById('total-users-badge').textContent = `${users.length} Akun`;
+    function roleBadge(role) {
+        const isAdm = (role || '').toUpperCase() === 'ADMIN';
+        if (isAdm) {
+            return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-primary-50 text-primary-700 border border-primary-200">Admin</span>';
+        }
+        return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200">User</span>';
+    }
 
-        if (!users.length) {
-            tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-12 text-center text-ink-muted">Belum ada pengguna terdaftar.</td></tr>';
+    function renderTable() {
+        const tbody = document.getElementById('users-tbody');
+        let filtered = [...rawUsersList];
+
+        if (userSearchQuery) {
+            filtered = filtered.filter(u =>
+                (u.email || '').toLowerCase().includes(userSearchQuery) ||
+                (u.departmentName || '').toLowerCase().includes(userSearchQuery) ||
+                (u.role || '').toLowerCase().includes(userSearchQuery)
+            );
+        }
+
+        document.getElementById('total-users-badge').textContent = `${filtered.length} Akun`;
+
+        if (!filtered.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-10 text-center text-ink-muted text-xs">Tidak ada data akun yang sesuai.</td></tr>';
             return;
         }
 
-        tbody.innerHTML = users.map(u => `
-            <tr class="hover:bg-muted/50 transition">
-                <td class="px-5 py-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full ${u.role === 'Admin' ? 'bg-violet-100 text-violet-700' : 'bg-primary-50 text-primary-600'} flex items-center justify-center text-xs font-bold shrink-0">
-                            ${u.email.charAt(0).toUpperCase()}
+        tbody.innerHTML = filtered.map(u => {
+            const isAdm = (u.role || '').toUpperCase() === 'ADMIN';
+            const initial = (u.email || '?').charAt(0).toUpperCase();
+
+            return `
+            <tr class="hover:bg-primary-50/20 transition group">
+                <td class="px-5 py-3.5 bg-white group-hover:bg-primary-50/20">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg ${isAdm ? 'bg-primary-100 text-primary-700 font-bold' : 'bg-slate-100 text-slate-600'} flex items-center justify-center text-xs font-semibold shrink-0">
+                            ${initial}
                         </div>
-                        <span class="text-sm font-medium text-ink">${u.email}</span>
+                        <span class="font-semibold text-ink">${u.email}</span>
                     </div>
                 </td>
-                <td class="px-5 py-4 text-ink-secondary">${u.departmentName || '—'}</td>
-                <td class="px-5 py-4">${roleBadge(u.role)}</td>
-                <td class="px-5 py-4 text-ink-muted text-xs">${new Date(u.createdAt).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })}</td>
-                <td class="px-5 py-4">
-                    <div class="flex items-center justify-end gap-2">
-                        ${u.role === 'Admin'
-                            ? `<button onclick="changeUserRole(${u.userId}, 'User')" class="text-[11px] px-2.5 py-1 rounded-lg border border-border hover:bg-muted text-ink-secondary font-semibold transition cursor-pointer">→ User</button>`
-                            : `<button onclick="changeUserRole(${u.userId}, 'Admin')" class="text-[11px] px-2.5 py-1 rounded-lg border border-violet-200 hover:bg-violet-50 text-violet-600 font-semibold transition cursor-pointer">→ Admin</button>`}
-                        <button onclick="deleteUser(${u.userId})"
-                                class="p-1.5 rounded-lg text-ink-muted hover:text-danger-600 hover:bg-danger-50 transition cursor-pointer" title="Hapus">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
+                <td class="px-5 py-3.5 bg-slate-50/80 border-x border-slate-200/70 text-ink-secondary group-hover:bg-primary-50/30 font-medium uppercase">
+                    ${u.departmentName || '—'}
+                </td>
+                <td class="px-5 py-3 bg-white group-hover:bg-primary-50/20">
+                    <div class="relative inline-block">
+                        <select onchange="changeUserRole(${u.userId}, this.value)"
+                                class="text-xs font-semibold py-1.5 pl-3 pr-7 rounded-xl border ${isAdm ? 'border-primary-300 bg-primary-50/60 text-primary-800' : 'border-border bg-white text-slate-700'} hover:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 cursor-pointer appearance-none transition shadow-2xs">
+                            <option value="User" ${!isAdm ? 'selected' : ''}>User</option>
+                            <option value="Admin" ${isAdm ? 'selected' : ''}>Admin</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 ${isAdm ? 'text-primary-600' : 'text-ink-muted'} absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     </div>
+                </td>
+                <td class="px-5 py-3.5 bg-slate-50/80 border-x border-slate-200/70 text-ink-muted text-[11px] font-mono group-hover:bg-primary-50/30">
+                    ${new Date(u.createdAt).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })}
+                </td>
+                <td class="px-5 py-3.5 bg-white group-hover:bg-primary-50/20 text-right">
+                    <button onclick="deleteUser(${u.userId})"
+                            class="p-1.5 rounded-xl border border-border bg-white text-slate-400 hover:text-danger-600 hover:border-danger-200 hover:bg-danger-50 transition cursor-pointer shadow-2xs inline-flex items-center justify-center"
+                            title="Hapus Akun">
+                        <i data-lucide="trash-2" class="w-4 h-4 text-danger-600"></i>
+                    </button>
                 </td>
             </tr>
-        `).join('');
+            `;
+        }).join('');
+
         lucide.createIcons();
     }
 
     async function changeUserRole(userId, newRole) {
-        if (!confirm(`Ubah role akun ini menjadi "${newRole}"?`)) return;
+        if (!confirm(`Ubah hak akses akun ini menjadi "${newRole}"?`)) {
+            renderTable(); // Kembalikan nilai dropdown jika dibatalkan
+            return;
+        }
         try {
             const res = await fetch(`${window.API_BASE}/users/${userId}/role`, {
                 method: 'PUT',
@@ -213,16 +270,31 @@
             });
             if (!res.ok) throw new Error();
             loadUsers();
-        } catch { alert('Gagal mengubah role.'); }
+        } catch {
+            alert('Gagal mengubah peran akun.');
+            loadUsers();
+        }
     }
 
     async function deleteUser(userId) {
+        const currentUser = JSON.parse(localStorage.getItem('rb_user') || '{}');
+        if (currentUser.userId === userId) {
+            alert('Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif login.');
+            return;
+        }
+
         if (!confirm('Yakin ingin menghapus akun ini? Tindakan ini tidak dapat dibatalkan.')) return;
         try {
             const res = await fetch(`${window.API_BASE}/users/${userId}`, { method: 'DELETE' });
-            if (!res.ok) throw new Error();
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({ message: 'Gagal menghapus pengguna.' }));
+                alert(errData.message || 'Gagal menghapus pengguna.');
+                return;
+            }
             loadUsers();
-        } catch { alert('Gagal menghapus pengguna.'); }
+        } catch { 
+            alert('Gagal menghubungi server API.'); 
+        }
     }
 
     function openAddUserModal() {
@@ -238,11 +310,15 @@
     async function handleAddUserSubmit(e) {
         e.preventDefault();
         const alertBox = document.getElementById('modal-alert');
+        const submitBtn = document.getElementById('submit-user-btn');
         alertBox.classList.add('hidden');
 
-        const email = document.getElementById('new-user-email').value;
+        const email = document.getElementById('new-user-email').value.trim();
         const deptId = parseInt(document.getElementById('new-user-dept').value);
         const role = document.getElementById('new-user-role').value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Menyimpan...';
 
         try {
             const res = await fetch(`${window.API_BASE}/users`, {
@@ -253,7 +329,7 @@
 
             if (res.status === 409) {
                 alertBox.className = 'rounded-xl p-3 text-xs flex items-start gap-2 bg-danger-50 text-danger-700 border border-danger-100';
-                alertBox.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>Email sudah terdaftar.';
+                alertBox.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>Email sudah terdaftar dalam sistem.';
                 alertBox.classList.remove('hidden');
                 lucide.createIcons();
                 return;
@@ -264,9 +340,12 @@
             loadUsers();
         } catch {
             alertBox.className = 'rounded-xl p-3 text-xs flex items-start gap-2 bg-danger-50 text-danger-700 border border-danger-100';
-            alertBox.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>Gagal menyimpan akun.';
+            alertBox.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>Gagal menyimpan akun baru.';
             alertBox.classList.remove('hidden');
             lucide.createIcons();
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Simpan Akun';
         }
     }
 

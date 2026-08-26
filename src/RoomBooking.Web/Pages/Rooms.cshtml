@@ -9,13 +9,14 @@
     <!-- ── HEADER ── -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
+            <div class="flex items-center gap-2 text-xs text-ink-muted mb-1">
+                <a href="/" class="hover:text-primary-600 transition">Dashboard</a>
+                <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                <span class="text-ink font-medium">Katalog Ruangan</span>
+            </div>
             <h2 class="text-xl font-extrabold text-ink">Katalog Ruangan Meeting</h2>
         </div>
-        <a href="/NewBooking"
-            class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Pesan Sekarang
-        </a>
+        <div id="header-action-btn-container"></div>
     </div>
 
     <!-- ── GRID KARTU RUANGAN ── -->
@@ -28,23 +29,173 @@
 
 </div>
 
+<!-- ── MODAL TAMBAH / EDIT RUANGAN (ADMIN) ── -->
+<div id="room-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-border shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div class="px-6 py-4 border-b border-border flex items-center justify-between bg-slate-50 shrink-0">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center">
+                    <i data-lucide="door-open" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-sm font-bold text-ink" id="room-modal-title">Tambah Ruangan Baru</h3>
+            </div>
+            <button onclick="closeRoomModal()" class="p-1.5 rounded-lg hover:bg-muted text-ink-muted hover:text-ink transition cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form id="room-form" onsubmit="handleSaveRoom(event)" class="p-6 space-y-4 overflow-y-auto flex-1">
+            <input type="hidden" id="modal-room-id" value="0">
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-ink">Nama Ruangan <span class="text-danger-600">*</span></label>
+                <input type="text" id="modal-room-name" required placeholder="Contoh: Ruang Rapat Andromeda"
+                       class="w-full border border-border rounded-xl px-3.5 py-2.5 text-xs text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition">
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-ink">Kapasitas (Orang) <span class="text-danger-600">*</span></label>
+                <input type="number" id="modal-room-capacity" required min="1" max="500" placeholder="10"
+                       class="w-full border border-border rounded-xl px-3.5 py-2.5 text-xs text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition">
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-semibold text-ink">Daftar Fasilitas Ruangan</label>
+                    <span class="text-[11px] text-ink-muted">Tersimpan dipisahkan koma (,)</span>
+                </div>
+                
+                <!-- Input tambah fasilitas -->
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <input type="text" id="facility-input" placeholder="Ketik fasilitas lalu tekan Enter (contoh: TV 65 Inch)"
+                               onkeydown="handleFacilityKeydown(event)"
+                               class="w-full border border-border rounded-xl px-3.5 py-2 text-xs text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition">
+                    </div>
+                    <button type="button" onclick="handleAddFacilityFromInput()"
+                            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-xs transition cursor-pointer flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+                    </button>
+                </div>
+
+                <!-- Template Saran Fasilitas Cepat -->
+                <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                    <span class="text-[10px] text-ink-muted font-medium">Saran Cepat:</span>
+                    <button type="button" onclick="addFacility('TV 65 Inch')" class="text-[10.5px] px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-ink-secondary transition cursor-pointer">+ TV 65 Inch</button>
+                    <button type="button" onclick="addFacility('Whiteboard')" class="text-[10.5px] px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-ink-secondary transition cursor-pointer">+ Whiteboard</button>
+                    <button type="button" onclick="addFacility('AC')" class="text-[10.5px] px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-ink-secondary transition cursor-pointer">+ AC</button>
+                    <button type="button" onclick="addFacility('Sound System')" class="text-[10.5px] px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-ink-secondary transition cursor-pointer">+ Sound System</button>
+                    <button type="button" onclick="addFacility('Proyektor')" class="text-[10.5px] px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-ink-secondary transition cursor-pointer">+ Proyektor</button>
+                </div>
+
+                <!-- Kontainer List Fasilitas Terpilih -->
+                <div id="modal-facilities-list" class="min-h-12 p-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 flex flex-wrap gap-1.5 items-center">
+                    <!-- di-render via renderFacilityTags() -->
+                </div>
+            </div>
+
+            <div id="modal-error-alert" class="hidden p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 text-xs flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="modal-error-msg">Terjadi kesalahan</span>
+            </div>
+
+            <div class="pt-2 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeRoomModal()"
+                        class="px-4 py-2 rounded-xl border border-border bg-white text-xs font-semibold text-ink-secondary hover:bg-muted transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" id="modal-save-btn"
+                        class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold transition shadow-sm cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                    Simpan Data
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ── MODAL KONFIRMASI HAPUS (ADMIN) ── -->
+<div id="delete-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-border shadow-2xl max-w-sm w-full p-6 text-center animate-in fade-in zoom-in-95 duration-200 space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-danger-100 text-danger-600 flex items-center justify-center mx-auto">
+            <i data-lucide="trash-2" class="w-6 h-6"></i>
+        </div>
+        <div class="space-y-1">
+            <h3 class="text-base font-bold text-ink">Hapus Data Ruangan?</h3>
+            <p class="text-xs text-ink-muted leading-relaxed">
+                Anda yakin ingin menghapus ruangan <strong id="delete-room-name" class="text-ink">—</strong>? Tindakan ini tidak dapat dibatalkan.
+            </p>
+        </div>
+        <div class="flex items-center justify-center gap-2.5 pt-2">
+            <button onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-border bg-white text-xs font-semibold text-ink-secondary hover:bg-muted transition cursor-pointer">
+                Batal
+            </button>
+            <button id="confirm-delete-btn" onclick="executeDeleteRoom()" class="flex-1 px-4 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 text-white text-xs font-bold transition shadow-sm cursor-pointer">
+                Ya, Hapus
+            </button>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
 <script>
+    let currentRooms = [];
+    let deleteTargetId = null;
+
+    function getCurrentUser() {
+        try {
+            const str = localStorage.getItem('rb_user');
+            if (!str) return null;
+            const u = JSON.parse(str);
+            return {
+                userId: u.userId || u.UserId || 0,
+                email: (u.email || u.Email || '').toLowerCase().trim(),
+                role: (u.role || u.Role || 'User').toUpperCase()
+            };
+        } catch {
+            return null;
+        }
+    }
+
+    function checkAdminRole() {
+        const u = getCurrentUser();
+        return u && (u.role === 'ADMIN' || u.role === 'APPROVER');
+    }
+
+    function updateHeaderButton() {
+        const container = document.getElementById('header-action-btn-container');
+        if (checkAdminRole()) {
+            container.innerHTML = `
+                <button type="button" onclick="openAddRoomModal()"
+                    class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-4 py-2.5 rounded-xl text-xs transition shadow-sm cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Tambah Ruangan
+                </button>`;
+        } else {
+            container.innerHTML = '';
+        }
+        lucide.createIcons();
+    }
+
     async function loadRooms() {
         const grid = document.getElementById('rooms-grid');
+        const isAdmin = checkAdminRole();
+        updateHeaderButton();
+
         try {
             const res = await fetch(`${window.API_BASE}/rooms`);
             if (!res.ok) throw new Error('Gagal memuat ruangan');
             const rooms = await res.json();
+            currentRooms = rooms || [];
 
             grid.innerHTML = '';
             if (!rooms || rooms.length === 0) {
-                grid.innerHTML = '<div class="col-span-full py-16 text-center text-ink-muted text-sm">Belum ada data ruangan. Hubungi administrator.</div>';
+                grid.innerHTML = '<div class="col-span-full py-16 text-center text-ink-muted text-sm">Belum ada data ruangan. Klik tombol Tambah Ruangan untuk membuat baru.</div>';
                 return;
             }
 
             rooms.forEach(r => {
-                const facilities = (r.facilities || 'Fasilitas Standar').split(',').map(f => f.trim());
+                const facilities = (r.facilities || 'Fasilitas Standar').split(',').map(f => f.trim()).filter(Boolean);
 
                 const card = document.createElement('div');
                 card.className = 'bg-white border border-border rounded-2xl shadow-card hover:shadow-card-hover transition flex flex-col overflow-hidden group';
@@ -62,10 +213,6 @@
                                     <span class="text-xs text-ink-secondary font-medium">${r.capacity} orang</span>
                                 </div>
                             </div>
-                            <span class="shrink-0 flex items-center gap-1 text-[11px] font-semibold bg-success-50 text-success-700 border border-success-100 px-2 py-1 rounded-full">
-                                <span class="w-1.5 h-1.5 rounded-full bg-success-500"></span>
-                                Tersedia
-                            </span>
                         </div>
 
                         <!-- Fasilitas Badges -->
@@ -79,13 +226,23 @@
                             </div>
                         </div>
 
-                        <!-- Room ID & Action -->
-                        <div class="pt-4 border-t border-border flex items-center justify-between">
-                            <span class="font-mono text-[11px] text-ink-muted bg-muted px-2 py-1 rounded-lg">#RM-${String(r.roomId).padStart(3, '0')}</span>
-                            <a href="/NewBooking"
-                               class="text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1 transition cursor-pointer">
-                                Pesan Ruangan <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </a>
+                        <!-- Room Footer & Industrial Actions -->
+                        <div class="pt-3.5 border-t border-border flex items-center justify-between mt-auto">
+                            ${isAdmin ? `
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openEditRoomModal(${r.roomId})"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-white text-xs font-semibold text-ink-secondary hover:text-primary-700 hover:border-primary-400 hover:bg-primary-50 transition cursor-pointer shadow-2xs group/btn"
+                                            title="Edit Ruangan">
+                                        <i data-lucide="edit-3" class="w-3.5 h-3.5 text-ink-muted group-hover/btn:text-primary-600 transition"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                    <button onclick="openDeleteModal(${r.roomId}, '${r.roomName.replace(/'/g, "\\'")}')"
+                                            class="p-1.5 rounded-lg border border-border bg-white text-ink-muted hover:text-danger-600 hover:border-danger-300 hover:bg-danger-50 transition cursor-pointer shadow-2xs"
+                                            title="Hapus Ruangan">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
                 `;
@@ -102,6 +259,180 @@
                         Gagal memuat data. Pastikan Backend API menyala di Port 5000.
                     </div>
                 </div>`;
+            lucide.createIcons();
+        }
+    }
+
+    // ── MODAL MANAGEMENT & FACILITIES LIST ──
+    let modalFacilities = [];
+
+    function renderFacilityTags() {
+        const container = document.getElementById('modal-facilities-list');
+        if (!container) return;
+
+        if (!modalFacilities.length) {
+            container.innerHTML = '<span class="text-xs text-ink-muted italic py-1 px-1">Belum ada fasilitas ditambahkan. Ketik di atas atau pilih saran cepat.</span>';
+            return;
+        }
+
+        container.innerHTML = modalFacilities.map((f, idx) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-border text-ink shadow-2xs group">
+                <i data-lucide="check" class="w-3 h-3 text-success-600"></i>
+                <span>${f}</span>
+                <button type="button" onclick="removeFacility(${idx})" class="text-slate-400 hover:text-danger-600 transition ml-0.5 p-0.5 rounded cursor-pointer" title="Hapus ${f}">
+                    <i data-lucide="x" class="w-3 h-3"></i>
+                </button>
+            </span>
+        `).join('');
+
+        lucide.createIcons();
+    }
+
+    function addFacility(name) {
+        const cleanName = (name || '').trim();
+        if (!cleanName) return;
+        if (!modalFacilities.some(f => f.toLowerCase() === cleanName.toLowerCase())) {
+            modalFacilities.push(cleanName);
+            renderFacilityTags();
+        }
+    }
+
+    function handleAddFacilityFromInput() {
+        const input = document.getElementById('facility-input');
+        if (!input) return;
+        addFacility(input.value);
+        input.value = '';
+        input.focus();
+    }
+
+    function handleFacilityKeydown(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAddFacilityFromInput();
+        }
+    }
+
+    function removeFacility(index) {
+        modalFacilities.splice(index, 1);
+        renderFacilityTags();
+    }
+
+    function openAddRoomModal() {
+        document.getElementById('modal-room-id').value = '0';
+        document.getElementById('modal-room-name').value = '';
+        document.getElementById('modal-room-capacity').value = '';
+        const input = document.getElementById('facility-input');
+        if (input) input.value = '';
+        modalFacilities = [];
+        renderFacilityTags();
+        document.getElementById('room-modal-title').textContent = 'Tambah Ruangan Baru';
+        document.getElementById('modal-error-alert').classList.add('hidden');
+        document.getElementById('room-modal').classList.remove('hidden');
+    }
+
+    function openEditRoomModal(roomId) {
+        const r = currentRooms.find(x => x.roomId === roomId);
+        if (!r) return;
+
+        document.getElementById('modal-room-id').value = r.roomId;
+        document.getElementById('modal-room-name').value = r.roomName;
+        document.getElementById('modal-room-capacity').value = r.capacity;
+        const input = document.getElementById('facility-input');
+        if (input) input.value = '';
+        modalFacilities = (r.facilities || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
+        renderFacilityTags();
+        document.getElementById('room-modal-title').textContent = `Edit Ruangan - ${r.roomName}`;
+        document.getElementById('modal-error-alert').classList.add('hidden');
+        document.getElementById('room-modal').classList.remove('hidden');
+    }
+
+    function closeRoomModal() {
+        document.getElementById('room-modal').classList.add('hidden');
+    }
+
+    async function handleSaveRoom(e) {
+        e.preventDefault();
+        const id = parseInt(document.getElementById('modal-room-id').value);
+        const roomName = document.getElementById('modal-room-name').value.trim();
+        const capacity = parseInt(document.getElementById('modal-room-capacity').value);
+        const facilities = modalFacilities.join(', ');
+        const errorAlert = document.getElementById('modal-error-alert');
+        const errorMsg = document.getElementById('modal-error-msg');
+        const saveBtn = document.getElementById('modal-save-btn');
+
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Menyimpan...';
+        lucide.createIcons();
+
+        try {
+            const isEdit = id > 0;
+            const url = isEdit ? `${window.API_BASE}/rooms/${id}` : `${window.API_BASE}/rooms`;
+            const method = isEdit ? 'PUT' : 'POST';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ roomName, capacity, facilities })
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({ message: 'Gagal menyimpan data ruangan.' }));
+                errorMsg.textContent = errData.message || 'Terjadi kesalahan pada server.';
+                errorAlert.classList.remove('hidden');
+                return;
+            }
+
+            closeRoomModal();
+            loadRooms();
+        } catch {
+            errorMsg.textContent = 'Gagal menghubungi server API.';
+            errorAlert.classList.remove('hidden');
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Data';
+            lucide.createIcons();
+        }
+    }
+
+    function openDeleteModal(roomId, roomName) {
+        deleteTargetId = roomId;
+        document.getElementById('delete-room-name').textContent = roomName;
+        document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+        deleteTargetId = null;
+        document.getElementById('delete-modal').classList.add('hidden');
+    }
+
+    async function executeDeleteRoom() {
+        if (!deleteTargetId) return;
+        const btn = document.getElementById('confirm-delete-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Menghapus...';
+        lucide.createIcons();
+
+        try {
+            const res = await fetch(`${window.API_BASE}/rooms/${deleteTargetId}`, {
+                method: 'DELETE'
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({ message: 'Gagal menghapus ruangan.' }));
+                alert(errData.message || 'Ruangan tidak dapat dihapus.');
+                return;
+            }
+
+            closeDeleteModal();
+            loadRooms();
+        } catch {
+            alert('Gagal menghubungi server API.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Ya, Hapus';
             lucide.createIcons();
         }
     }

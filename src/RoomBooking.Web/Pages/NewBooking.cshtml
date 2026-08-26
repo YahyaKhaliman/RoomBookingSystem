@@ -1,7 +1,7 @@
 @page
 @model NewBookingModel
 @{
-    ViewData["Title"] = "Pengajuan Reservasi";
+    ViewData["Title"] = "Pengajuan Booking Room";
 }
 
 <div class="max-w-2xl mx-auto space-y-5">
@@ -9,24 +9,33 @@
     <!-- ── HEADER ─── -->
     <div>
         <div class="flex items-center gap-2 text-xs text-ink-muted mb-1">
-            <a href="/" class="hover:text-primary-600 transition">Dasbor</a>
+            <a href="/" class="hover:text-primary-600 transition">Dashboard</a>
             <i data-lucide="chevron-right" class="w-3 h-3"></i>
-            <span class="text-ink font-medium">Pengajuan Reservasi</span>
+            <span class="text-ink font-medium">Pengajuan Booking</span>
         </div>
-        <h2 class="text-xl font-extrabold text-ink">Form Pengajuan Booking Ruangan</h2>
+        <h2 class="text-xl font-extrabold text-ink">Form Pengajuan Booking Room</h2>
         </div>
 
     <!-- ── FORM CARD ─── -->
     <div class="bg-white border border-border rounded-2xl shadow-card overflow-hidden">
 
-        <!-- Indikator Akun Aktif -->
+        <!-- Indikator Akun Aktif / Direct Dropdown untuk Admin -->
         <div class="bg-primary-50 border-b border-primary-100 px-6 py-3 flex items-center gap-3">
-            <div class="w-7 h-7 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-xs font-bold" id="form-user-avatar">U</div>
-            <div class="text-xs">
-                <span class="text-ink-muted">Pengajuan atas nama:</span>
-                <span class="font-semibold text-ink ml-1.5" id="form-user-email">—</span>
-                <span class="mx-1.5 text-ink-muted">·</span>
-                <span class="text-ink-muted" id="form-user-dept">—</span>
+            <div class="w-8 h-8 rounded-full bg-primary-200 text-primary-800 flex items-center justify-center text-xs font-bold shrink-0" id="form-user-avatar">U</div>
+            <div class="text-xs flex items-center flex-wrap gap-1.5 flex-1 min-w-0">
+                <span class="text-ink-muted shrink-0">Pengajuan atas nama:</span>
+
+                <!-- Display Nama untuk User Biasa -->
+                <span class="font-semibold text-ink" id="form-user-email-static">—</span>
+
+                <!-- Dropdown Langsung untuk Admin -->
+                <select id="admin-user-select" onchange="handleAdminUserChange()"
+                        class="hidden bg-white border border-primary-300 font-semibold text-ink text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary-500/30 cursor-pointer shadow-2xs">
+                    <!-- diisi via loadUsersForAdmin() -->
+                </select>
+
+                <span class="text-ink-muted"> - </span>
+                <span class="text-primary-700 font-bold uppercase" id="form-user-dept">—</span>
             </div>
         </div>
 
@@ -37,7 +46,7 @@
 
             <!-- Pilih Ruangan -->
             <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-ink">Pilih Ruangan Meeting <span class="text-danger-600">*</span></label>
+                <label class="text-xs font-semibold text-ink">Pilih Ruangan <span class="text-danger-600">*</span></label>
                 <select id="room-select" required onchange="updateRoomPreview()"
                         class="w-full border border-border rounded-xl px-4 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition cursor-pointer appearance-none">
                     <option value="">— Pilih ruangan —</option>
@@ -56,7 +65,7 @@
 
             <!-- Tanggal & Waktu -->
             <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-ink">Waktu Reservasi <span class="text-danger-600">*</span></label>
+                <label class="text-xs font-semibold text-ink">Waktu Booking <span class="text-danger-600">*</span></label>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="relative">
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2">
@@ -85,26 +94,16 @@
                     <span id="duration-display">Pilih tanggal dan jam untuk menghitung durasi</span>
                 </div>
             </div>
-
-            <!-- Deteksi Bentrok Notice -->
-            <div class="flex items-start gap-3 p-4 bg-success-50 border border-success-100 rounded-xl">
-                <i data-lucide="shield-check" class="w-5 h-5 text-success-600 shrink-0 mt-0.5"></i>
-                <div class="text-xs text-success-700">
-                    <span class="font-semibold">Anti-Collision System Aktif.</span>
-                    Sistem secara otomatis akan menolak pengajuan jika waktu yang dipilih bertabrakan dengan jadwal yang sudah ada atau disetujui.
-                </div>
-            </div>
-
         </div>
 
         <!-- Footer Tombol Aksi -->
-        <div class="border-t border-border bg-muted px-6 py-4 flex items-center justify-end gap-3">
+        <div class="border-t border-border bg-muted px-6 py-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
             <a href="/Calendar"
-               class="px-5 py-2.5 rounded-xl border border-border bg-white hover:bg-muted text-sm font-semibold text-ink-secondary transition cursor-pointer">
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-border bg-white hover:bg-muted text-sm font-semibold text-ink-secondary text-center transition cursor-pointer">
                 Lihat Kalender
             </a>
             <button type="button" onclick="handleBookingSubmit()" id="submit-btn"
-                    class="bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition cursor-pointer flex items-center gap-2 shadow-sm">
+                    class="w-full sm:w-auto bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition cursor-pointer flex items-center justify-center gap-2 shadow-sm">
                 <i data-lucide="send" class="w-4 h-4"></i>
                 Kirim Pengajuan
             </button>
@@ -113,11 +112,72 @@
 
 </div>
 
+<!-- ── MODAL KONFIRMASI PENGAJUAN BOOKING ── -->
+<div id="confirm-booking-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-border shadow-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-200">
+        
+        <!-- Header -->
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-ink">Konfirmasi Pengajuan Booking</h3>
+            </div>
+        </div>
+
+        <!-- Rangkuman Data Box -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <span class="text-ink-muted">Ruangan:</span>
+                <span class="font-bold text-ink text-right" id="confirm-room-name">—</span>
+            </div>
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <span class="text-ink-muted">Pemohon:</span>
+                <span class="font-semibold text-ink text-right" id="confirm-user-email">—</span>
+            </div>
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <span class="text-ink-muted">Departemen:</span>
+                <span class="font-bold text-primary-700 uppercase text-right" id="confirm-user-dept">—</span>
+            </div>
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <span class="text-ink-muted">Hari & Tanggal:</span>
+                <span class="font-semibold text-ink text-right" id="confirm-booking-date">—</span>
+            </div>
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <span class="text-ink-muted">Waktu Sesi:</span>
+                <span class="font-mono font-bold text-primary-700 text-right" id="confirm-booking-time">—</span>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-ink-muted">Estimasi Durasi:</span>
+                <span class="font-semibold text-ink-secondary text-right" id="confirm-booking-duration">—</span>
+            </div>
+        </div>
+
+        <!-- Tombol Aksi Modal -->
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button type="button" onclick="closeConfirmModal()"
+                    class="px-4 py-2.5 rounded-xl border border-border bg-white text-xs font-semibold text-ink-secondary hover:bg-muted transition cursor-pointer">
+                Periksa Kembali
+            </button>
+            <button type="button" id="confirm-submit-btn" onclick="executeSubmitBooking()"
+                    class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white text-xs font-bold transition shadow-sm cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                Ya, Kirim Pengajuan
+            </button>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
 <script>
     let roomsMap = {};
+    let allUsersMap = {};
+    let selectedUserId = 0;
+    let selectedDeptId = 0;
+    let pendingBookingPayload = null;
 
-    function initFormDefaults() {
+    async function initFormDefaults() {
         const now = new Date();
         const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
         const dateInput = document.getElementById('booking-date');
@@ -127,11 +187,61 @@
         const userStr = localStorage.getItem('rb_user');
         if (userStr) {
             const user = JSON.parse(userStr);
-            document.getElementById('form-user-email').textContent = user.email;
-            document.getElementById('form-user-avatar').textContent = user.email.charAt(0).toUpperCase();
+            selectedUserId = user.userId;
+            selectedDeptId = user.departmentId;
+
+            document.getElementById('form-user-avatar').textContent = (user.email || 'U').charAt(0).toUpperCase();
             document.getElementById('form-user-dept').textContent = user.departmentName || 'Departemen Anda';
+
+            if (user.role === 'Admin') {
+                document.getElementById('form-user-email-static').classList.add('hidden');
+                await loadUsersForAdmin(user.userId);
+            } else {
+                document.getElementById('form-user-email-static').textContent = user.email;
+                document.getElementById('form-user-email-static').classList.remove('hidden');
+                document.getElementById('admin-user-select').classList.add('hidden');
+            }
         }
         updateDurationDisplay();
+    }
+
+    async function loadUsersForAdmin(currentAdminId) {
+        try {
+            const res = await fetch(`${window.API_BASE}/users`);
+            if (!res.ok) return;
+            const users = await res.json();
+            const select = document.getElementById('admin-user-select');
+            select.innerHTML = '';
+            allUsersMap = {};
+
+            users.forEach(u => {
+                allUsersMap[u.userId] = u;
+                const opt = document.createElement('option');
+                opt.value = u.userId;
+                opt.textContent = u.email;
+                if (u.userId === currentAdminId) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+
+            select.classList.remove('hidden');
+        } catch (e) {
+            console.error('Gagal memuat list user untuk admin', e);
+        }
+    }
+
+    function handleAdminUserChange() {
+        const select = document.getElementById('admin-user-select');
+        const chosenId = parseInt(select.value);
+        if (!chosenId || !allUsersMap[chosenId]) return;
+
+        const u = allUsersMap[chosenId];
+        selectedUserId = u.userId;
+        selectedDeptId = u.departmentId;
+
+        document.getElementById('form-user-avatar').textContent = (u.email || 'U').charAt(0).toUpperCase();
+        document.getElementById('form-user-dept').textContent = u.departmentName || 'Departemen';
     }
 
     function updateDurationDisplay() {
@@ -195,10 +305,13 @@
         lucide.createIcons();
     }
 
-    async function handleBookingSubmit() {
+    function closeConfirmModal() {
+        document.getElementById('confirm-booking-modal').classList.add('hidden');
+    }
+
+    function handleBookingSubmit() {
         const userStr = localStorage.getItem('rb_user');
         if (!userStr) { openLoginModal(); return; }
-        const user = JSON.parse(userStr);
 
         const roomId = parseInt(document.getElementById('room-select').value);
         const date = document.getElementById('booking-date').value;
@@ -206,23 +319,63 @@
         const end = document.getElementById('booking-end-time').value;
 
         if (!roomId) { showAlert('error', 'Pilih ruangan terlebih dahulu.'); return; }
+        if (!selectedUserId || !selectedDeptId) { showAlert('error', 'Akun pemohon tidak valid.'); return; }
 
         const startDt = `${date}T${start}:00`;
         const endDt   = `${date}T${end}:00`;
 
-        if (startDt >= endDt) { showAlert('error', 'Waktu mulai harus lebih awal dari waktu selesai.'); return; }
+        const sObj = new Date(startDt);
+        const eObj = new Date(endDt);
+        const diffMs = eObj - sObj;
 
-        const btn = document.getElementById('submit-btn');
+        if (diffMs <= 0) { showAlert('error', 'Waktu mulai harus lebih awal dari waktu selesai.'); return; }
+
+        // Siapkan payload
+        pendingBookingPayload = {
+            roomId,
+            userId: selectedUserId,
+            departmentId: selectedDeptId,
+            startTime: startDt,
+            endTime: endDt
+        };
+
+        // Render Rangkuman Data ke Modal Konfirmasi
+        const r = roomsMap[roomId];
+        const user = allUsersMap[selectedUserId] || JSON.parse(userStr);
+
+        const hours = Math.floor(diffMs / 3600000);
+        const minutes = Math.floor((diffMs % 3600000) / 60000);
+        const dateStr = sObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const timeStr = `${start} – ${end} WIB`;
+        const durationStr = `${hours > 0 ? hours + ' jam ' : ''}${minutes > 0 ? minutes + ' menit' : ''}`;
+
+        document.getElementById('confirm-room-name').textContent = r ? `${r.roomName} (${r.capacity} org)` : '—';
+        document.getElementById('confirm-user-email').textContent = user.email || '—';
+        document.getElementById('confirm-user-dept').textContent = user.departmentName || document.getElementById('form-user-dept').textContent;
+        document.getElementById('confirm-booking-date').textContent = dateStr;
+        document.getElementById('confirm-booking-time').textContent = timeStr;
+        document.getElementById('confirm-booking-duration').textContent = durationStr;
+
+        document.getElementById('confirm-booking-modal').classList.remove('hidden');
+        lucide.createIcons();
+    }
+
+    async function executeSubmitBooking() {
+        if (!pendingBookingPayload) return;
+
+        const btn = document.getElementById('confirm-submit-btn');
         btn.disabled = true;
-        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memproses...';
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Mengirim...';
         lucide.createIcons();
 
         try {
             const res = await fetch(`${window.API_BASE}/bookings`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ roomId, userId: user.userId, departmentId: user.departmentId, startTime: startDt, endTime: endDt })
+                body: JSON.stringify(pendingBookingPayload)
             });
+
+            closeConfirmModal();
 
             if (res.status === 409) {
                 const err = await res.json();
@@ -235,10 +388,11 @@
                 setTimeout(() => window.location.href = '/Calendar', 1500);
             }
         } catch {
+            closeConfirmModal();
             showAlert('error', 'Gagal menghubungi server API.');
         } finally {
             btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> Kirim Pengajuan';
+            btn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i> Ya, Kirim Pengajuan';
             lucide.createIcons();
         }
     }

@@ -14,7 +14,7 @@
         <button onclick="exportExcel()"
                 class="inline-flex items-center gap-2 bg-success-600 hover:bg-success-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-            Unduh Laporan Excel
+            Export Excel
         </button>
     </div>
 
@@ -161,7 +161,7 @@
                 <td class="px-5 py-4 font-semibold text-ink">${item.room?.roomName || '—'}</td>
                 <td class="px-5 py-4">
                     <div class="text-sm font-medium text-ink">${item.user?.email || '—'}</div>
-                    <div class="text-xs text-ink-muted">${item.department?.departmentName || '—'}</div>
+                    <div class="text-xs text-ink-muted uppercase">${item.department?.departmentName || '—'}</div>
                 </td>
                 <td class="px-5 py-4">
                     <div class="text-sm font-medium text-ink">${dateStr}</div>

@@ -57,3 +57,11 @@ D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\runtimes\win-x
 D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\runtimes\win-x64\native\krb5_64.dll
 D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\runtimes\win-x64\native\krbcc64.dll
 D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\runtimes\win\lib\net10.0\System.Windows.Extensions.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\ClosedXML.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\ClosedXML.Parser.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\DocumentFormat.OpenXml.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\DocumentFormat.OpenXml.Framework.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\ExcelNumberFormat.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\RBush.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\SixLabors.Fonts.dll
+D:\Coding\RoomBookingSystem\src\RoomBooking.Api\bin\Debug\net10.0\System.IO.Packaging.dll

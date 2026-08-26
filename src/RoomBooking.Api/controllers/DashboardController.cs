@@ -58,28 +58,64 @@ public class DashboardController : ControllerBase
             })
             .ToListAsync();
 
-        // 3. Status Ruangan Hari Ini 
-        var allRooms = await _context.Rooms.ToListAsync();
+        // 3. Status Ruangan Hari Ini & Rincian Jadwal Approved
+        var allRooms = await _context.Rooms.OrderBy(r => r.RoomName).ToListAsync();
         var todayBookings = await _context.Bookings
             .Include(b => b.Room)
+            .Include(b => b.Department)
+            .Include(b => b.User)
             .Where(b => b.Status == "Approved" && b.StartTime < todayEnd && b.EndTime > todayStart)
+            .OrderBy(b => b.StartTime)
             .ToListAsync();
 
+        var roomDetails = new List<object>();
         var inUseRooms = new List<object>();
         var availableRooms = new List<object>();
 
         foreach (var room in allRooms)
         {
-            // Cek apakah ruangan sedang dipakai saat jam sekarang
-            var activeBooking = todayBookings.FirstOrDefault(b => b.RoomId == room.RoomId && b.StartTime <= now && b.EndTime >= now);
+            var roomBookings = todayBookings
+                .Where(b => b.RoomId == room.RoomId)
+                .OrderBy(b => b.StartTime)
+                .Select(b => new
+                {
+                    b.BookingId,
+                    b.BookingCode,
+                    StartTime = b.StartTime.ToString("HH:mm"),
+                    EndTime = b.EndTime.ToString("HH:mm"),
+                    TimeRange = $"{b.StartTime:HH:mm} - {b.EndTime:HH:mm}",
+                    DepartmentName = b.Department != null ? b.Department.DepartmentName.ToUpper() : "—",
+                    UserEmail = b.User != null ? b.User.Email : "—",
+                    IsActiveNow = b.StartTime <= now && b.EndTime >= now,
+                    IsUpcoming = b.StartTime > now,
+                    IsPast = b.EndTime < now
+                })
+                .ToList();
 
-            if (activeBooking != null)
+            var activeBooking = roomBookings.FirstOrDefault(b => b.IsActiveNow);
+            var isCurrentlyInUse = activeBooking != null;
+
+            var roomObj = new
+            {
+                RoomId = room.RoomId,
+                RoomName = room.RoomName,
+                Capacity = room.Capacity,
+                IsCurrentlyInUse = isCurrentlyInUse,
+                ActiveBooking = activeBooking,
+                Schedules = roomBookings,
+                TotalApprovedToday = roomBookings.Count
+            };
+
+            roomDetails.Add(roomObj);
+
+            if (isCurrentlyInUse)
             {
                 inUseRooms.Add(new
                 {
                     RoomId = room.RoomId,
                     RoomName = room.RoomName,
-                    TimeRange = $"{activeBooking.StartTime:HH:mm} - {activeBooking.EndTime:HH:mm}",
+                    TimeRange = activeBooking!.TimeRange,
+                    DepartmentName = activeBooking.DepartmentName,
                     Status = "In Use"
                 });
             }
@@ -107,6 +143,7 @@ public class DashboardController : ControllerBase
             GrafikPerDepartemen = deptUsage,
             StatusRuanganHariIni = new
             {
+                Rooms = roomDetails,
                 InUse = inUseRooms,
                 Available = availableRooms
             }

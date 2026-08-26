@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Room Booking System</title>
-    <meta name="description" content="Sistem Reservasi Ruangan Meeting Profesional" />
+    <meta name="description" content="Sistem Pemesanan Ruangan" />
     
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,6 +73,31 @@
 
         /* Sidebar mobile */
         #main-sidebar { transition: transform .25s ease; }
+
+        /* Bell Ringing Animation & Permanent Amber Color on Pending */
+        @@keyframes bellSwing {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30%, 50%, 70%, 90% { transform: rotate(14deg); }
+            20%, 40%, 60%, 80% { transform: rotate(-14deg); }
+        }
+        .bell-animated {
+            animation: bellSwing 2s ease-in-out infinite;
+            transform-origin: top center;
+            display: inline-block;
+        }
+        .bell-animated,
+        .bell-animated svg,
+        .bell-animated i {
+            color: #D97706 !important;
+            stroke: #D97706 !important;
+        }
+        #header-notif-btn.has-pending {
+            border-color: #FDE68A !important;
+            background-color: #FFFBEB !important;
+        }
+        #header-notif-btn.has-pending:hover {
+            background-color: #FEF3C7 !important;
+        }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
@@ -92,7 +117,7 @@
             </div>
             <div>
                 <span class="font-bold text-sm text-ink leading-none block">Room Booking</span>
-                <span class="text-[11px] text-ink-muted">Sistem Reservasi</span>
+                <span class="text-[11px] text-ink-muted">Sistem Pemesanan Ruangan</span>
             </div>
             <button onclick="toggleSidebar()"
                     class="ml-auto lg:hidden p-1.5 rounded-lg text-ink-secondary hover:bg-muted transition">
@@ -118,7 +143,7 @@
             <a href="/NewBooking" id="nav-booking"
                class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
                 <i data-lucide="calendar-plus" class="nav-icon w-4 h-4"></i>
-                <span>Ajukan Booking</span>
+                <span>Booking Room</span>
             </a>
             <a href="/Rooms" id="nav-rooms"
                class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
@@ -126,8 +151,8 @@
                 <span>Katalog Ruangan</span>
             </a>
 
-            <!-- Label Grup Admin -->
-            <div id="admin-nav-group">
+            <!-- Label Grup Admin (Hanya tampil untuk Admin) -->
+            <div id="admin-nav-group" class="hidden">
                 <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold text-ink-muted uppercase tracking-widest">Administrasi</div>
                 <a href="/Approvals" id="nav-approvals"
                    class="nav-link nav-admin flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
@@ -138,7 +163,7 @@
                 <a href="/UserManagement" id="nav-users"
                    class="nav-link nav-admin flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-secondary">
                     <i data-lucide="users" class="nav-icon w-4 h-4"></i>
-                    <span>Kelola Pengguna</span>
+                    <span>Kelola Akun</span>
                 </a>
             </div>
         </nav>
@@ -155,7 +180,7 @@
                 </div>
                 <button onclick="promptLogout()"
                         title="Keluar / Ganti Akun"
-                        class="shrink-0 p-1.5 rounded-lg text-ink-muted hover:text-danger-600 hover:bg-danger-50 transition cursor-pointer">
+                        class="shrink-0 p-1.5 rounded-lg text-danger-600 hover:text-danger-600 hover:bg-danger-50 transition cursor-pointer">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
@@ -181,15 +206,19 @@
             <!-- Spacer -->
             <div class="flex-1"></div>
 
-            <!-- Status Chip & Role Badge -->
-            <div class="flex items-center gap-2.5">
-                <div class="hidden sm:flex items-center gap-1.5 bg-success-50 text-success-600 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-success-100">
-                    <span class="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse"></span>
-                    API Aktif
-                </div>
-                <div class="hidden sm:block px-2.5 py-1 rounded-full text-[11px] font-bold border" id="header-role-badge">
-                    User
-                </div>
+            <!-- Tombol Lonceng Notifikasi Persetujuan Pending (Hanya Admin) -->
+            <div id="header-notif-container" class="relative hidden">
+                <a href="/Approvals" id="header-notif-btn" title="Notifikasi Persetujuan Booking"
+                   class="relative p-2.5 rounded-xl border border-border bg-white text-ink-secondary hover:bg-slate-50 hover:text-primary-700 transition flex items-center justify-center cursor-pointer shadow-2xs group">
+                    <span id="header-bell-wrapper" class="flex items-center justify-center">
+                        <i data-lucide="bell" id="header-bell-icon" class="w-4 h-4 text-ink-secondary transition"></i>
+                    </span>
+                    <!-- Badge Total Pengajuan Pending -->
+                    <span id="header-notif-badge"
+                          class="hidden absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-warning-500 text-white text-[10px] font-extrabold rounded-full items-center justify-center border-2 border-white shadow-xs leading-none">
+                        0
+                    </span>
+                </a>
             </div>
         </header>
 
@@ -202,8 +231,8 @@
 
         <!-- Footer mini -->
         <footer class="shrink-0 border-t border-border bg-white px-6 py-2.5 text-[11px] text-ink-muted flex items-center justify-between">
-            <span>Room Booking System &copy; 2026</span>
-            <span class="hidden sm:block">Sistem Reservasi Ruangan Internal</span>
+            <span>Yahya Khaliman Indrayana &copy; 2026</span>
+            <span class="hidden sm:block">Sistem Pemesanan Ruangan</span>
         </footer>
     </div>
 
@@ -214,11 +243,11 @@
 
             <!-- Modal Header Banner -->
             <div class="bg-gradient-to-r from-primary-600 to-primary-700 p-6 text-white">
-                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center  mb-3">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center mb-3">
                     <i data-lucide="key-round" class="w-5 h-5 text-white"></i>
                 </div>
                 <h3 class="text-lg font-bold">Masuk ke Sistem Room Booking  </h3>
-                <p class="text-sm text-primary-100 mt-0.5">Verifikasi email Anda untuk melanjutkan</p>
+                <p class="text-sm text-primary-100 mt-0.5">Verifikasi email Anda untuk masuk</p>
             </div>
 
             <!-- Modal Body -->
@@ -270,7 +299,7 @@
                 <button type="button" onclick="confirmLogout()"
                         class="w-full px-4 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 active:bg-danger-800 text-xs font-bold text-white transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    Ya, Keluar
+                    Keluar
                 </button>
             </div>
         </div>
@@ -330,26 +359,92 @@
 
             // Header role badge
             const headerBadge = document.getElementById('header-role-badge');
-            if (user.role === 'Admin') {
-                headerBadge.textContent = '👑 Admin';
-                headerBadge.className = 'hidden sm:block px-2.5 py-1 rounded-full text-[11px] font-bold border bg-violet-50 text-violet-700 border-violet-200';
-            } else {
-                headerBadge.textContent = 'Staff';
-                headerBadge.className = 'hidden sm:block px-2.5 py-1 rounded-full text-[11px] font-bold border bg-primary-50 text-primary-700 border-primary-200';
+            if (headerBadge) {
+                if (user.role === 'Admin') {
+                    headerBadge.textContent = '👑 Admin';
+                    headerBadge.className = 'hidden sm:block px-2.5 py-1 rounded-full text-[11px] font-bold border bg-primary-50 text-primary-700 border-primary-200';
+                } else {
+                    headerBadge.textContent = 'Staff';
+                    headerBadge.className = 'hidden sm:block px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-100 text-slate-700 border-slate-200';
+                }
             }
 
-            // Toggle admin nav
+            // Sembunyikan/Tampilkan Menu Administrasi berdasarkan Role
             const adminGroup = document.getElementById('admin-nav-group');
-            if (user.role !== 'Admin') {
-                adminGroup.style.opacity = '0.4';
-                adminGroup.style.pointerEvents = 'none';
-            } else {
-                adminGroup.style.opacity = '1';
-                adminGroup.style.pointerEvents = 'auto';
+            if (adminGroup) {
+                const isAdmin = (user.role || '').toUpperCase() === 'ADMIN' || (user.role || '').toUpperCase() === 'APPROVER';
+                if (isAdmin) {
+                    adminGroup.classList.remove('hidden');
+                } else {
+                    adminGroup.classList.add('hidden');
+                }
             }
 
             highlightNav();
+            updateNotificationBell();
         }
+
+        async function updateNotificationBell() {
+            const userStr = localStorage.getItem('rb_user');
+            if (!userStr) return;
+            const user = JSON.parse(userStr);
+            const role = (user.role || '').toUpperCase();
+            const isAdmin = role === 'ADMIN' || role === 'APPROVER';
+            const notifContainer = document.getElementById('header-notif-container');
+            if (!isAdmin) {
+                if (notifContainer) notifContainer.classList.add('hidden');
+                return;
+            } else {
+                if (notifContainer) notifContainer.classList.remove('hidden');
+            }
+
+            const btn = document.getElementById('header-notif-btn');
+            const badge = document.getElementById('header-notif-badge');
+            const bellWrapper = document.getElementById('header-bell-wrapper');
+            const bellIcon = document.getElementById('header-bell-icon');
+
+            if (!btn || !badge || !bellWrapper) return;
+
+            try {
+                const res = await fetch(`${window.API_BASE}/bookings/calendar`);
+                if (!res.ok) return;
+                const bookings = await res.json();
+
+                btn.href = '/Approvals';
+                btn.title = 'Tinjau Persetujuan Booking Masuk';
+                const count = bookings.filter(b => b.status === 'Pending').length;
+
+                // Update badge pending di sidebar juga jika ada
+                const pendingSidebarBadge = document.getElementById('pending-badge');
+                if (pendingSidebarBadge && isAdmin) {
+                    if (count > 0) {
+                        pendingSidebarBadge.textContent = count;
+                        pendingSidebarBadge.classList.remove('hidden');
+                    } else {
+                        pendingSidebarBadge.classList.add('hidden');
+                    }
+                }
+
+                if (count > 0) {
+                    badge.textContent = count > 99 ? '99+' : count;
+                    badge.classList.remove('hidden');
+                    badge.classList.add('flex');
+                    bellWrapper.classList.add('bell-animated');
+                    btn.classList.add('has-pending');
+                } else {
+                    badge.classList.add('hidden');
+                    badge.classList.remove('flex');
+                    bellWrapper.classList.remove('bell-animated');
+                    btn.classList.remove('has-pending');
+                }
+                lucide.createIcons();
+            } catch (e) {
+                console.error('Gagal memperbarui notifikasi lonceng:', e);
+            }
+        }
+
+        // Jalankan polling notifikasi setiap 15 detik
+        setInterval(updateNotificationBell, 15000);
 
         function promptLogout() {
             const userStr = localStorage.getItem('rb_user');

@@ -112,9 +112,22 @@ public class UsersController : ControllerBase
             return NotFound(new { message = "Pengguna tidak ditemukan." });
         }
 
-        _context.Users.Remove(user);
-        await _context.SaveChangesAsync();
+        // Cek relasi Foreign Key dengan tabel Bookings
+        var hasBookings = await _context.Bookings.AnyAsync(b => b.UserId == id);
+        if (hasBookings)
+        {
+            return BadRequest(new { message = "Akun tidak dapat dihapus karena memiliki riwayat data reservasi di sistem." });
+        }
 
-        return Ok(new { message = "Pengguna berhasil dihapus." });
+        try
+        {
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Pengguna berhasil dihapus." });
+        }
+        catch (DbUpdateException)
+        {
+            return BadRequest(new { message = "Akun tidak dapat dihapus karena masih terhubung dengan data reservasi atau data lain di database." });
+        }
     }
 }

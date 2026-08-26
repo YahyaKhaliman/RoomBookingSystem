@@ -1,7 +1,7 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = "Dasbor Utama";
+    ViewData["Title"] = "Dashboard";
 }
 
 <div class="space-y-6">
@@ -9,13 +9,15 @@
     <!-- ── WELCOME BANNER ─────────────────────────────── -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Selamat Datang, <span id="welcome-user-name">Pengguna</span> 👋</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Selamat Datang, <span id="welcome-user-name" class='capitalize'>Pengguna</span></h2>
         </div>
-        <a href="/NewBooking"
-           class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Booking Ruangan
-        </a>
+        <div class="flex items-center gap-3">
+            <a href="/NewBooking"
+               class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                <span>Booking Room</span>
+            </a>
+        </div>
     </div>
 
     <!-- ── 4 KPI CARDS ────────────────────────────────── -->
@@ -30,19 +32,17 @@
                 </div>
             </div>
             <div class="text-2xl sm:text-3xl font-extrabold text-ink" id="kpi-total-booking">—</div>
-            <div class="text-[11px] text-ink-muted mt-1">Pengajuan akumulatif</div>
         </div>
 
         <!-- Jam Pemakaian -->
         <div class="bg-white border border-border rounded-2xl p-5 shadow-card hover:shadow-card-hover transition">
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-ink-muted">Jam Pemakaian</span>
+                <span class="text-xs font-semibold text-ink-muted">Total Pemakaian Ruangan</span>
                 <div class="w-8 h-8 rounded-xl bg-success-50 flex items-center justify-center">
                     <i data-lucide="clock" class="w-4 h-4 text-success-600"></i>
                 </div>
             </div>
             <div class="text-2xl sm:text-3xl font-extrabold text-success-600" id="kpi-jam-pemakaian">—</div>
-            <div class="text-[11px] text-ink-muted mt-1">Total durasi disetujui</div>
         </div>
 
         <!-- Ruangan Favorit -->
@@ -54,7 +54,6 @@
                 </div>
             </div>
             <div class="text-base sm:text-lg font-bold text-ink truncate" id="kpi-ruangan-favorit">—</div>
-            <div class="text-[11px] text-ink-muted mt-1">Paling sering dipesan</div>
         </div>
 
         <!-- Dept Teraktif -->
@@ -66,7 +65,6 @@
                 </div>
             </div>
             <div class="text-base sm:text-lg font-bold text-ink truncate uppercase" id="kpi-dept-teraktif">—</div>
-            <div class="text-[11px] text-ink-muted mt-1">Frekuensi booking terbanyak</div>
         </div>
 
     </div>
@@ -78,8 +76,7 @@
         <div class="lg:col-span-2 bg-white border border-border rounded-2xl shadow-card p-5 sm:p-6">
             <div class="flex items-center justify-between mb-5">
                 <div>
-                    <h3 class="text-sm font-bold text-ink">Pemakaian per Departemen</h3>
-                    <p class="text-[11px] text-ink-muted">Jumlah booking disetujui per divisi</p>
+                    <h3 class="text-sm font-bold text-ink">Pengajuan Approved per Departemen</h3>
                 </div>
                 <span class="text-[11px] font-semibold bg-success-50 text-success-700 border border-success-100 px-2.5 py-1 rounded-full">Approved</span>
             </div>
@@ -95,17 +92,16 @@
                     <h3 class="text-sm font-bold text-ink">Status Ruangan Hari Ini</h3>
                     <p class="text-[11px] text-ink-muted" id="current-time-clock">—</p>
                 </div>
-                <i data-lucide="door-open" class="w-4 h-4 text-ink-muted"></i>
             </div>
-            <div class="flex-1 overflow-y-auto space-y-2.5 max-h-72 pr-0.5" id="today-rooms-container">
+            <div class="flex-1 overflow-y-auto space-y-2.5 max-h-80 pr-1" id="today-rooms-container">
                 <div class="text-xs text-ink-muted py-6 text-center">Memuat status ruangan...</div>
             </div>
         </div>
 
     </div>
 
-    <!-- ── SHORTCUT ACTIONS ──────────────────────────── -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <!-- ── 4. QUICK LINKS MENU BAWAH ───────────────────────── -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="quick-links-container">
         <a href="/Calendar"
            class="flex items-center gap-4 bg-white border border-border rounded-2xl p-4 shadow-card hover:shadow-card-hover hover:border-primary-200 transition group cursor-pointer">
             <div class="w-10 h-10 rounded-xl bg-primary-50 group-hover:bg-primary-100 flex items-center justify-center transition">
@@ -128,8 +124,8 @@
             </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-ink-muted ml-auto"></i>
         </a>
-        <a href="/Approvals"
-           class="flex items-center gap-4 bg-white border border-border rounded-2xl p-4 shadow-card hover:shadow-card-hover hover:border-warning-200 transition group cursor-pointer">
+        <a href="/Approvals" id="quick-link-approvals"
+           class="hidden items-center gap-4 bg-white border border-border rounded-2xl p-4 shadow-card hover:shadow-card-hover hover:border-warning-200 transition group cursor-pointer">
             <div class="w-10 h-10 rounded-xl bg-warning-50 group-hover:bg-warning-100 flex items-center justify-center transition">
                 <i data-lucide="clipboard-check" class="w-5 h-5 text-warning-600"></i>
             </div>
@@ -178,7 +174,7 @@
         deptChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: deptList.length ? deptList.map(d => d.departmentName) : ['Belum Ada Data'],
+                labels: deptList.length ? deptList.map(d => (d.departmentName || '').toUpperCase()) : ['BELUM ADA DATA'],
                 datasets: [{
                     label: 'Jumlah Booking',
                     data: deptList.length ? deptList.map(d => d.bookingCount) : [0],
@@ -225,43 +221,84 @@
     function renderRoomStatus(statusData) {
         const container = document.getElementById('today-rooms-container');
         container.innerHTML = '';
-        const inUse = statusData?.inUse || [];
-        const available = statusData?.available || [];
 
-        if (!inUse.length && !available.length) {
+        const rooms = statusData?.rooms || [];
+
+        if (!rooms.length) {
             container.innerHTML = '<div class="text-xs text-ink-muted text-center py-6">Belum ada data ruangan.</div>';
             return;
         }
 
-        if (inUse.length) {
-            const header = document.createElement('div');
-            header.className = 'flex items-center gap-1.5 text-[11px] font-bold text-danger-600 uppercase tracking-wider mb-1';
-            header.innerHTML = '<span class="w-2 h-2 rounded-full bg-danger-500 animate-ping inline-block"></span> Sedang Digunakan';
-            container.appendChild(header);
-            inUse.forEach(item => {
-                const el = document.createElement('div');
-                el.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-danger-100 bg-danger-50 text-xs';
-                el.innerHTML = `<div>
-                    <div class="font-semibold text-danger-700">${item.roomName}</div>
-                    <div class="text-[11px] text-danger-400">${item.timeRange}</div>
-                </div><span class="w-2 h-2 rounded-full bg-danger-500"></span>`;
-                container.appendChild(el);
-            });
-        }
+        rooms.forEach(r => {
+            const hasSchedules = r.schedules && r.schedules.length > 0;
+            const isNowInUse = r.isCurrentlyInUse;
 
-        if (available.length) {
-            const header = document.createElement('div');
-            header.className = 'flex items-center gap-1.5 text-[11px] font-bold text-success-600 uppercase tracking-wider mt-3 mb-1';
-            header.innerHTML = '<span class="w-2 h-2 rounded-full bg-success-500 inline-block"></span> Tersedia';
-            container.appendChild(header);
-            available.forEach(item => {
-                const el = document.createElement('div');
-                el.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border bg-muted text-xs';
-                el.innerHTML = `<div class="font-medium text-ink-secondary">${item.roomName}</div>
-                <span class="w-2 h-2 rounded-full bg-success-500"></span>`;
-                container.appendChild(el);
-            });
-        }
+            let statusPill = '';
+            let cardBorder = 'border-border bg-slate-50/50';
+
+            if (isNowInUse) {
+                cardBorder = 'border-blue-300 bg-blue-50/30 shadow-2xs';
+                statusPill = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-full shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span> Sedang Digunakan
+                </span>`;
+            } else if (hasSchedules) {
+                statusPill = `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-warning-700 bg-warning-50 border border-warning-200 px-2 py-0.5 rounded-full shrink-0">
+                    ${r.schedules.length} Jadwal
+                </span>`;
+            } else {
+                statusPill = `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-success-700 bg-success-50 border border-success-200 px-2 py-0.5 rounded-full shrink-0">
+                    Tersedia
+                </span>`;
+            }
+
+            const card = document.createElement('div');
+            card.className = `p-3 rounded-xl border ${cardBorder} flex flex-col gap-1 transition`;
+
+            let scheduleHtml = '';
+            if (hasSchedules) {
+                scheduleHtml = `
+                    <div class="mt-2 space-y-1.5 pt-2 border-t border-border">
+                        ${r.schedules.map(s => {
+                            const isActive = s.isActiveNow;
+                            const rowStyle = isActive
+                                ? 'bg-blue-100/70 border-blue-200 text-blue-900 font-semibold'
+                                : 'bg-white border-border text-ink hover:bg-slate-50';
+
+                            return `
+                                <div class="p-2 rounded-lg border ${rowStyle} text-xs flex items-center justify-between gap-2 transition">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="font-mono font-bold ${isActive ? 'text-blue-700' : 'text-primary-700'} shrink-0">${s.timeRange}</span>
+                                        <span class="text-[10px] font-semibold text-ink-muted uppercase px-1.5 py-0.2 rounded bg-slate-100 truncate">${s.departmentName}</span>
+                                    </div>
+                                    <div class="shrink-0">
+                                        ${isActive ? '<span class="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-blue-200 text-blue-800 shrink-0">Aktif</span>' : '<span class="text-[9.5px] font-semibold px-1.5 py-0.2 rounded shrink-0 bg-success-50 text-success-700 border border-success-200">Approved</span>'}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                scheduleHtml = `
+                    <div class="text-[11px] text-ink-muted mt-1 italic">
+                        Belum ada jadwal booking hari ini.
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-xs font-bold text-ink truncate">${r.roomName}</span>
+                        <span class="text-[10px] text-ink-muted bg-white border border-border px-1.5 py-0.2 rounded shrink-0">${r.capacity || '—'} org</span>
+                    </div>
+                    ${statusPill}
+                </div>
+                ${scheduleHtml}
+            `;
+
+            container.appendChild(card);
+        });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -271,6 +308,19 @@
             const name = u.email ? u.email.split('@@')[0] : 'Pengguna';
             const welcomeEl = document.getElementById('welcome-user-name');
             if (welcomeEl) welcomeEl.textContent = name;
+
+            const role = (u.role || '').toUpperCase();
+            const isAdmin = role === 'ADMIN' || role === 'APPROVER';
+            const approvalCard = document.getElementById('quick-link-approvals');
+            if (approvalCard) {
+                if (isAdmin) {
+                    approvalCard.classList.remove('hidden');
+                    approvalCard.classList.add('flex');
+                } else {
+                    approvalCard.classList.add('hidden');
+                    approvalCard.classList.remove('flex');
+                }
+            }
         }
         loadDashboardSummary();
         lucide.createIcons();

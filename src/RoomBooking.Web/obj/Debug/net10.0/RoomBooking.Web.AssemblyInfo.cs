@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RoomBooking.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e4bb6a5422e2c0770cdd24ec8770365d547ef9b1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d781d8bc6a74678bd778e0ca6f33075640cf3066")]
 [assembly: System.Reflection.AssemblyProductAttribute("RoomBooking.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RoomBooking.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
